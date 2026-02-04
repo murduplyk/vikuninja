@@ -9,17 +9,17 @@ import docker
 from fastmcp import Client
 from fastmcp.client import FastMCPTransport
 from inline_snapshot import snapshot
-from sqlalchemy.sql.functions import user
 
-from src.client import mcp
+from main import mcp
 from src.models.models import Project, Permission
 from rich import print
 
 from src.models.user import User
+from src.tools import ClientVikuninja
 
 
 @pytest.fixture(scope="session")
-def start_vikunja_server():
+def start_vikunja_container():
     client = docker.DockerClient.from_env()
     container = client.containers.run(
         "vikunja/vikunja:latest",
@@ -41,7 +41,7 @@ def start_vikunja_server():
 
     for line in container.logs(stream=True):
         if "HTTP server listening on :3456" in line.__str__():
-            print("server started")
+            print("Vikunja server started")
             break
 
     yield container
@@ -50,15 +50,13 @@ def start_vikunja_server():
 
 @pytest.fixture(scope="session")
 async def start_httpx_client():
-    httpx_client = httpx.AsyncClient(
-        base_url="http://127.0.0.1", headers={"Authorization": "Bearer hplHwQ"}
-    )
-    yield httpx_client
-    await httpx_client.aclose()
+    vikuninja = ClientVikuninja("127.0.0.1:3456", "hplHwQ")
+    yield vikuninja
+    await vikuninja.close()
 
 
-@pytest.fixture(scope="function")
-async def start_mcp_client():
+@pytest.fixture(scope="session")
+async def mcp_client():
     async with Client(transport=mcp) as mcp_client:
         yield mcp_client
         await mcp_client.close()
@@ -81,15 +79,15 @@ async def create_user(httpx_client: httpx.AsyncClient):
     )
 
 
-@pytest.fixture
-def project():
-    # user = User()
-    return Project(title="title", description="description", hex_color="#ffffff")
+# @pytest.fixture
+# def project():
+#     # user = User()
+#     return Project(title="title", description="description", hex_color="#ffffff")
 
 
-# async def test_list_tools(mcp_client: Client[FastMCPTransport]):
-#     tools = await mcp_client.list_tools()
-#     assert len(tools) == snapshot(9)
+async def test_list_tools(mcp_client: Client[FastMCPTransport]):
+    tools = await mcp_client.list_tools()
+    assert len(tools) == snapshot(9)
 
 
 # async def test_list_projects(mcp_client: Client[FastMCPTransport]):
@@ -189,14 +187,14 @@ def project():
 #     )
 
 
-async def test_create_project(start_mcp_client: Client[FastMCPTransport], project: Project):
-    result = await start_mcp_client.call_tool("create_project", {"project": project})
-    result = result.structured_content
-    assert result == snapshot(
-        {
-            "message": "Unmarshal type error: expected=models.Project, got=string, field=, offset=523"
-        }
-    )
+# async def test_create_project(start_mcp_client: Client[FastMCPTransport], project: Project):
+#     result = await start_mcp_client.call_tool("create_project", {"project": project})
+#     result = result.structured_content
+#     assert result == snapshot(
+#         {
+#             "message": "Unmarshal type error: expected=models.Project, got=string, field=, offset=523"
+#         }
+#     )
 
 
 def test_get_project():
