@@ -5,42 +5,42 @@ from typing import Annotated, Any, Literal, Optional
 from pydantic import BaseModel, Field, StringConstraints
 
 
-class Filter:
-    pass
-
-
-class Search(BaseModel):
-    search: Annotated[str, Field(serialization_alias="s")] | None
-    page: int | None
-    per_page: int | None
-    sort_by: (
-        Literal[
-            "id",
-            "title",
-            "description",
-            "done",
-            "done_at",
-            "due_date",
-            "end_date",
-            "created_by_id",
-            "project_id",
-            "repeat_after",
-            "priority",
-            "start_date",
-            "end_date",
-            "hex_color",
-            "percent_done",
-            "uid",
-            "created",
-            "updated",
-        ]
-        | None
-    )
-    order_by: Literal["asc", "desc"] | None
-    filter: Filter | None
-    filter_timezone: datetime | None
-    filter_include_nulls: bool | None
-    expand: Literal["subtasks", "buckets", "reactions", "comments"] | None
+# class Filter:
+#     pass
+#
+#
+# class Search(BaseModel):
+#     search: Annotated[str, Field(serialization_alias="s")] | None
+#     page: int | None
+#     per_page: int | None
+#     sort_by: (
+#         Literal[
+#             "id",
+#             "title",
+#             "description",
+#             "done",
+#             "done_at",
+#             "due_date",
+#             "end_date",
+#             "created_by_id",
+#             "project_id",
+#             "repeat_after",
+#             "priority",
+#             "start_date",
+#             "end_date",
+#             "hex_color",
+#             "percent_done",
+#             "uid",
+#             "created",
+#             "updated",
+#         ]
+#         | None
+#     )
+#     order_by: Literal["asc", "desc"] | None
+#     filter: Filter | None
+#     filter_timezone: datetime | None
+#     filter_include_nulls: bool | None
+#     expand: Literal["subtasks", "buckets", "reactions", "comments"] | None
 
 
 class TaskAttachment(BaseModel):

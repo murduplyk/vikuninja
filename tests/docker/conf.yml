@@ -1,0 +1,72 @@
+ service:
+  # This token is used to verify issued JWT tokens.
+  # Default is a random token which will be generated at each startup of Vikunja.
+  # (This means all already issued tokens will be invalid once you restart Vikunja)
+  # JWTSecret: "<jwt-secret>"
+  # The duration of the issued JWT tokens in seconds.
+  # The default is 259200 seconds (3 Days).
+  # jwtttl: 259200
+  # The duration of the "remember me" time in seconds. When the login request is made with
+  # the long param set, the token returned will be valid for this period.
+  # The default is 2592000 seconds (30 Days).
+  # jwtttllong: 2592000
+  # The public facing URL where your users can reach Vikunja.
+  # Used in emails and for the communication between api and frontend.
+  # The url must be a valid http or https url.
+  # This setting is required when cors.enable is true.
+   publicurl: "http://127.0.0.1"
+
+  # The max number of items which can be returned per page
+  # maxitemsperpage: 50
+   enableregistration: true
+  # If not empty, this will enable `/test/{table}` endpoints which allow to put any content in the database.
+  # Used to reset the db before frontend tests. Because this is quite a dangerous feature allowing for lots of harm,
+  # each request made to this endpoint needs to provide an `Authorization: <token>` header with the token from below.
+  # **You should never use this unless you know exactly what you're doing**
+   testingtoken: "hplHwQ"
+  # If true, will allow users to request the complete deletion of their account. When using external authentication methods
+  # it may be required to coordinate with them in order to delete the account. This setting will not affect the cli commands
+  # for user deletion.
+   enableuserdeletion: true
+ cors:
+  # Whether to enable or disable cors headers.
+  # By default, this is enabled only for requests from the desktop application running on localhost.
+  # Note: If you want to put the frontend and the api on separate domains or ports, you will need to adjust this setting accordingly.
+   enable: true
+  # A list of origins which may access the api. These need to include the protocol (`http://` or `https://`) and port, if any.
+   origins:
+     - "http://127.0.0.1:*"
+     - "http://localhost:*"
+  # How long (in seconds) the results of a preflight request can be cached.
+   maxage: 0
+ log:
+  # A folder where all the logfiles should go.
+  # path: "<rootpath>logs"
+  # Whether to show any logging at all or none
+   enabled: true
+  # Where the normal log should go. Possible values are stdout, stderr, file or off to disable standard logging.
+   standard: "stdout"
+  # Change the log level. Possible values (case-insensitive) are CRITICAL, ERROR, WARNING, NOTICE, INFO, DEBUG.
+   level: "INFO"
+  # Logging format. Can be either `text` or `structured` to output JSON.
+   format: "structured"
+  # Whether or not to log database queries. Useful for debugging. Possible values are stdout, stderr, file or off to disable database logging.
+   database: "off"
+  # The log level for database log messages. Possible values (case-insensitive) are CRITICAL, ERROR, WARNING, NOTICE, INFO, DEBUG.
+  # databaselevel: "WARNING"
+  # Whether to log http requests or not. Possible values are stdout, stderr, file or off to disable http logging.
+   http: "stdout"
+  # Whether or not to log events. Useful for debugging. Possible values are stdout, stderr, file or off to disable events logging.
+   events: "off"
+  # The log level for event log messages. Possible values (case-insensitive) are ERROR, INFO, DEBUG.
+   eventslevel: "info"
+#
+ ratelimit:
+#   whether or not to enable the rate limit
+   enabled: false
+ auth:
+#   Local authentication will let users log in and register (if enabled) through the db.
+#   This is the default auth mechanism and does not require any additional configuration.
+   local:
+#    Enable or disable local authentication
+     enabled: true
