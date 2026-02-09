@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from enum import Enum, IntEnum
 from typing import Any, Annotated
 
@@ -11,6 +12,7 @@ from pydantic import BaseModel, Field, RootModel, StringConstraints
 
 from . import files
 from . import user as user_1
+from .v1 import UserWithSettings
 
 
 class APIPermissions(RootModel[dict[str, list[str]]]):
@@ -95,21 +97,21 @@ class ProjectUser(BaseModel):
     username: str | None = Field(None, description='The username.')
 
 
-class BucketConfigurationMode(Enum):
+class BucketConfigurationMode(str, Enum):
     none = 'none'
     manual = 'manual'
     filter = 'filter'
     manual_1 = 'manual'
 
 
-class ViewKind(Enum):
+class ViewKind(str, Enum):
     list = 'list'
     gantt = 'gantt'
     table = 'table'
     kanban = 'kanban'
 
 
-class RelationKind(Enum):
+class RelationKind(str, Enum):
     RelationKindUnknown = 'unknown'
     RelationKindSubtask = 'subtask'
     RelationKindParenttask = 'parenttask'
@@ -124,7 +126,7 @@ class RelationKind(Enum):
     RelationKindCopiedTo = 'copiedto'
 
 
-class ReminderRelation(Enum):
+class ReminderRelation(str, Enum):
     ReminderRelationDueDate = 'due_date'
     ReminderRelationStartDate = 'start_date'
     ReminderRelationEndDate = 'end_date'
@@ -370,7 +372,7 @@ class LinkSharing(BaseModel):
 
 
 class ProjectViewBucketConfiguration(BaseModel):
-    filter: TaskCollection | None = None
+    filter: TaskCollection = Field(default_factory=TaskCollection)
     title: str | None = None
 
 
@@ -558,11 +560,11 @@ class Webhook(BaseModel):
 
 class ProjectView(BaseModel):
     bucket_configuration: list[ProjectViewBucketConfiguration] | None = Field(
-        None,
+        default_factory=lambda: [ProjectViewBucketConfiguration()],
         description='When the bucket configuration mode is not `manual`, this field holds the options of that configuration.',
     )
-    bucket_configuration_mode: BucketConfigurationMode | None = Field(
-        None,
+    bucket_configuration_mode: BucketConfigurationMode = Field(
+        BucketConfigurationMode.none,
         description='The bucket configuration mode. Can be `none`, `manual` or `filter`. `manual` allows to move tasks between buckets as you normally would. `filter` creates buckets based on a filter for each bucket.',
     )
     created: str | None = Field(
@@ -578,7 +580,7 @@ class ProjectView(BaseModel):
         description='If tasks are moved to the done bucket, they are marked as done. If they are marked as done individually, they are moved into the done bucket.',
     )
     filter: TaskCollection | None = Field(
-        None,
+        default_factory=TaskCollection,
         description='The filter query to match tasks by. Check out https://vikunja.io/docs/filters for a full explanation.',
     )
     id: int | None = Field(None, description='The unique numeric id of this view')
@@ -592,15 +594,20 @@ class ProjectView(BaseModel):
         None,
         description='A timestamp when this view was updated. You cannot change this value.',
     )
-    view_kind: ViewKind | None = Field(
-        None,
+    view_kind: ViewKind = Field(
+        ViewKind.list,
         description='The kind of this view. Can be `list`, `gantt`, `table` or `kanban`.',
+    )
+
+class ProjectIn(BaseModel):
+    title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
+        None, description="The title of the project. You'll see this in the overview."
     )
 
 
 class Project(BaseModel):
     background_blur_hash: str | None = Field(
-        None,
+        default="",
         description='Contains a very small version of the project background to use as a blurry preview until the actual background is loaded. Check out https://blurha.sh/ to learn how it works.',
     )
     background_information: dict[str, Any] | None = Field(
@@ -608,34 +615,34 @@ class Project(BaseModel):
         description='Holds extra information about the background set since some background providers require attribution or similar. If not null, the background can be accessed at /projects/{projectID}/background',
     )
     created: str | None = Field(
-        None,
+        default_factory=lambda: datetime.now().isoformat(),
         description='A timestamp when this project was created. You cannot change this value.',
     )
-    description: str | None = Field(None, description='The description of the project.')
+    description: str | None = Field(default="", description='The description of the project.')
     hex_color: Annotated[str, StringConstraints(max_length=7)] | None = Field(
-        None, description='The hex color of this project'
+        default="", description='The hex color of this project'
     )
-    id: int | None = Field(None, description='The unique, numeric id of this project.')
+    id: int | None = Field(default=0, description='The unique, numeric id of this project.')
     identifier: Annotated[str, StringConstraints(min_length=0, max_length=10)] | None = Field(
-        None,
+        default="",
         description='The unique project short identifier. Used to build task identifiers.',
     )
-    is_archived: bool | None = Field(None, description='Whether a project is archived.')
+    is_archived: bool | None = Field(default=False, description='Whether a project is archived.')
     is_favorite: bool | None = Field(
-        None,
+        default=False,
         description='True if a project is a favorite. Favorite projects show up in a separate parent project. This value depends on the user making the call to the api.',
     )
     max_permission: Permission | None = None
-    owner: user_1.User | None = Field(
-        None, description='The user who created this project.'
+    owner: user_1.User = Field(
+        default_factory=user_1.User, description='The user who created this project.'
     )
-    parent_project_id: int | None = None
+    parent_project_id: int | None = 0
     position: float | None = Field(
-        None,
+        0,
         description='The position this project has when querying all projects. See the tasks.position property on how to use this.',
     )
-    subscription: Subscription | None = Field(
-        None,
+    subscription: Subscription = Field(
+        default=None,
         description='The subscription status for the user reading this project. You can only read this property, use the subscription endpoints to modify it.\nWill only returned when retreiving one project.',
     )
     title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
@@ -645,8 +652,7 @@ class Project(BaseModel):
         None,
         description='A timestamp when this project was last updated. You cannot change this value.',
     )
-    views: list[ProjectView] | None = None
-
+    views: list[ProjectView] = Field(default=[], description='A list of all views this project belongs to.')
 
 class ProjectDuplicate(BaseModel):
     duplicated_project: Project | None = Field(None, description='The copied project')

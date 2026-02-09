@@ -1,0 +1,29 @@
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+
+# Environment variable files
+.env
+mcp_user/.env
+
+# IDE directories
+.idea/
+
+# Generated ADK data
+.zed
+.adk/
+mcp_user/.adk/
+
+# Database files (e.g., session databases)
+*.db
+llmstxts
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+**/*.env

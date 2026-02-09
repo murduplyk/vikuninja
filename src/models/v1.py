@@ -103,25 +103,24 @@ class UserSettings(BaseModel):
 
 
 class UserWithSettings(BaseModel):
-    auth_provider: str | None = None
     created: str | None = Field(
         None,
         description='A timestamp when this task was created. You cannot change this value.',
     )
-    deletion_scheduled_at: str | None = None
     email: constr(max_length=250) | None = Field(
-        None, description="The user's email address."
+        default="", description="The user's email address."
     )
-    id: int | None = Field(None, description='The unique, numeric id of this user.')
-    is_local_user: bool | None = None
-    name: str | None = Field(None, description='The full name of the user.')
-    settings: UserSettings | None = None
+    id: int | None = Field(default=0, description='The unique, numeric id of this user.')
+    name: str | None = Field(default="", description='The full name of the user.')
+    settings: UserSettings | None = Field(default_factory=UserSettings)
+    exp: int = Field(default=0)
+    type: int = Field(default=0)
     updated: str | None = Field(
         None,
         description='A timestamp when this task was last updated. You cannot change this value.',
     )
-    username: constr(min_length=1, max_length=250) | None = Field(
-        None, description='The username of the user. Is always unique.'
+    username: constr(min_length=0, max_length=250) | None = Field(
+        default="", description='The username of the user. Is always unique.'
     )
 
 

@@ -1,9 +1,0 @@
-services:
-  vikunja:
-    image: vikunja/vikunja
-    user: "0:0"
-    ports:
-      - 3456:3456
-    volumes:
-      - tests/docker/conf.yml:/app/vikunja/config.yml:ro
-#      - tests/docker/logs:/app/vikunja/logs

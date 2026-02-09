@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, constr
+from datetime import datetime
+
+from pydantic import BaseModel, Field, constr, StringConstraints
 
 
 class EmailConfirm(BaseModel):
@@ -23,16 +25,12 @@ class EmailUpdate(BaseModel):
 
 
 class Login(BaseModel):
-    long_token: bool | None = Field(
-        None,
+    long_token: bool = Field(
+        True,
         description='If true, the token returned will be valid a lot longer than default. Useful for "remember me" style logins.',
     )
-    password: str | None = Field(None, description='The password for the user.')
-    totp_passcode: str | None = Field(
-        None,
-        description='The totp passcode of a user. Only needs to be provided when enabled.',
-    )
-    username: str | None = Field(None, description='The username used to log in.')
+    username: str = Field(StringConstraints(min_length=1), description='The username used to log in.')
+    password: str = Field(StringConstraints(min_length=1), description='The password for the user.')
 
 
 class PasswordReset(BaseModel):
@@ -69,18 +67,18 @@ class Token(BaseModel):
 
 class User(BaseModel):
     created: str | None = Field(
-        None,
+        default_factory=lambda: datetime.now().isoformat(),
         description='A timestamp when this task was created. You cannot change this value.',
     )
     email: constr(max_length=250) | None = Field(
-        None, description="The user's email address."
+        default="", description="The user's email address."
     )
-    id: int | None = Field(None, description='The unique, numeric id of this user.')
-    name: str | None = Field(None, description='The full name of the user.')
+    id: int | None = Field(default=0, description='The unique, numeric id of this user.')
+    name: str | None = Field(default="", description='The full name of the user.')
     updated: str | None = Field(
-        None,
+        default_factory=lambda: datetime.now().isoformat(),
         description='A timestamp when this task was last updated. You cannot change this value.',
     )
-    username: constr(min_length=1, max_length=250) | None = Field(
-        None, description='The username of the user. Is always unique.'
+    username: constr(min_length=0, max_length=250) | None = Field(
+        default="", description='The username of the user. Is always unique.'
     )
