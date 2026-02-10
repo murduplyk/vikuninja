@@ -1,18 +1,19 @@
-import asyncio
-import os
-import time
-from pathlib import Path
-
-import docker
-import pytest
-from docker.errors import NotFound
-
-from fastmcp import Client
-from fastmcp.client import FastMCPTransport
-from httpx import Response
-import httpx
-
-from src.mcp_server import VIKUNJA_URL
+# import asyncio
+# import os
+# import time
+# from pathlib import Path
+#
+# import docker
+# import httpx
+# import pytest
+# from docker.errors import NotFound
+#
+# from fastmcp import Client
+# from fastmcp.client import FastMCPTransport
+# from httpx import Response
+# from src.api.projects import vikunja_client as real_vikunja_client
+#
+# from src.mcp_server import VIKUNJA_URL
 
 
 # @pytest.fixture(scope="session", autouse=True)
@@ -83,13 +84,14 @@ from src.mcp_server import VIKUNJA_URL
 #     yield container
 #     container.remove()
 
-@pytest.fixture(scope="session")
-async def token():
-    with httpx.Client(base_url=VIKUNJA_URL) as client:
-        r: Response = client.post("/login", json={
-            "username": "testuser",
-            "password": "testpassword",
-            "long_token": False
-        })
-    token = f"Bearer {r.json()["token"]}"
-    os.environ["VIKUNJA_API_TOKEN"] = token
+# @pytest.fixture(scope="session")
+# async def token():
+#     with httpx.Client(base_url=VIKUNJA_URL) as client:
+#         r: Response = client.post("/login", json={
+#             "username": "testuser",
+#             "password": "testpassword",
+#             "long_token": False
+#         })
+#     global VIKUNJA_TOKEN
+#     VIKUNJA_TOKEN = token
+
