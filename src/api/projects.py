@@ -2,6 +2,7 @@ from httpx import Response, HTTPStatusError
 
 from src.api.vikunja_client import vikunja_client
 from src.models.models import ProjectIn, Project
+from src.models.searches import SearchProjects
 from src.models.web import HTTPError
 
 
@@ -10,24 +11,23 @@ def get_project(project_id: int) -> Project | HTTPError:
         r: Response = client.get(f"/projects/{project_id}")
         try:
             r.raise_for_status()
-        except HTTPStatusError as m:
-            return HTTPError(code=r.status_code, message=str(m))
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
         return r.json()
 
-def list_projects(search: str, page: int, per_page: int, is_archived: bool, expand: str) -> list[Project]:
+
+def list_projects(search: SearchProjects) -> list[Project] | HTTPError:
     with vikunja_client() as client:
         r: Response = client.get(
             "/projects",
-            params={
-                "s": search,
-                "page": page,
-                "per_page": per_page,
-                "is_archived": is_archived,
-                "expand": expand,
-            },
+            params={search},
         )
-        r.raise_for_status()
+        try:
+            r.raise_for_status()
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
         return r.json()
+
 
 def create_project(project: ProjectIn) -> Project | HTTPError:
     project_json = project.model_dump()
@@ -35,10 +35,11 @@ def create_project(project: ProjectIn) -> Project | HTTPError:
         r: Response = client.put("/projects", json=project_json)
     try:
         r.raise_for_status()
-    except HTTPStatusError as m:
-        return HTTPError(code=r.status_code, message=str(m))
+    except HTTPStatusError:
+        return HTTPError(code=r.status_code, message=r.json().get("message"))
     else:
         return r.json()
+
 
 def update_project(project_id: int, project: ProjectIn) -> Project | HTTPError:
     current_project = Project.model_validate(get_project(project_id))
@@ -49,18 +50,17 @@ def update_project(project_id: int, project: ProjectIn) -> Project | HTTPError:
         )
     try:
         r.raise_for_status()
-    except HTTPStatusError as m:
-        return HTTPError(code=r.status_code, message=str(m))
+    except HTTPStatusError:
+        return HTTPError(code=r.status_code, message=r.json().get("message"))
     r.raise_for_status()
     return r.json()
+
 
 def delete_project(project_id: int) -> dict | HTTPError:
     with vikunja_client() as client:
         r: Response = client.delete(f"/projects/{project_id}")
         try:
             r.raise_for_status()
-        except HTTPStatusError as m:
-            if r.status_code != 404:
-                return HTTPError(code=r.status_code, message=str(m))
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
         return r.json()
-# TODO better error handling, and see how it must be done in fastMCP

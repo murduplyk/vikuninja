@@ -1,47 +1,48 @@
 from httpx import Response, HTTPStatusError
 
 from src.api.vikunja_client import vikunja_client
-from src.models.models import ProjectIn, Project
+from src.models.models import Task, TaskIn
 from src.models.web import HTTPError
+from src.models.searches import SearchTasks
 
 
-def get_task(task_id: int) -> Project | HTTPError:
+def list_project_tasks(project_id: int, search: SearchTasks) -> list[Task] | HTTPError:
+    with vikunja_client() as client:
+        r: Response = client.get(
+            f"/projects/{project_id}/views/kanban/tasks",
+            params={search.model_dump()},
+        )
+        try:
+            r.raise_for_status()
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
+        return r.json()
+
+
+def get_task(task_id: int) -> Task | HTTPError:
     with vikunja_client() as client:
         r: Response = client.get(f"/tasks/{task_id}")
         try:
             r.raise_for_status()
-        except HTTPStatusError as m:
-            return HTTPError(code=r.status_code, message=str(m))
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
         return r.json()
 
-def list_tasks(search: str, page: int, per_page: int, is_archived: bool, expand: str) -> list[Project]:
-    with vikunja_client() as client:
-        r: Response = client.get(
-            "/tasks",
-            params={
-                "s": search,
-                "page": page,
-                "per_page": per_page,
-                "is_archived": is_archived,
-                "expand": expand,
-            },
-        )
-        r.raise_for_status()
-        return r.json()
 
-def create_task(task: ProjectIn) -> Project | HTTPError:
+def create_task(project_id: int, task: TaskIn) -> Task | HTTPError:
     task_json = task.model_dump()
     with vikunja_client() as client:
-        r: Response = client.put("/tasks", json=task_json)
+        r: Response = client.put(f"projects/{project_id}/tasks", json=task_json)
     try:
         r.raise_for_status()
-    except HTTPStatusError as m:
-        return HTTPError(code=r.status_code, message=str(m))
+    except HTTPStatusError:
+        return HTTPError(code=r.status_code, message=r.json().get("message"))
     else:
         return r.json()
 
-def update_task(task_id: int, task: ProjectIn) -> Project | HTTPError:
-    current_task = Project.model_validate(get_task(task_id))
+
+def update_task(task_id: int, task: Task) -> Task | HTTPError:
+    current_task = Task.model_validate(get_task(task_id))
     updated_task = current_task.model_copy(update=task.model_dump(exclude_unset=True))
     with vikunja_client() as client:
         r: Response = client.post(
@@ -49,18 +50,17 @@ def update_task(task_id: int, task: ProjectIn) -> Project | HTTPError:
         )
     try:
         r.raise_for_status()
-    except HTTPStatusError as m:
-        return HTTPError(code=r.status_code, message=str(m))
+    except HTTPStatusError:
+        return HTTPError(code=r.status_code, message=r.json().get("message"))
     r.raise_for_status()
     return r.json()
+
 
 def delete_task(task_id: int) -> dict | HTTPError:
     with vikunja_client() as client:
         r: Response = client.delete(f"/tasks/{task_id}")
         try:
             r.raise_for_status()
-        except HTTPStatusError as m:
-            if r.status_code != 404:
-                return HTTPError(code=r.status_code, message=str(m))
+        except HTTPStatusError:
+            return HTTPError(code=r.status_code, message=r.json().get("message"))
         return r.json()
-# TODO better error handling, and see how it must be done in fastMCP

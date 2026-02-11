@@ -278,110 +278,156 @@ class Bucket(BaseModel):
     )
 
 
-class Task(BaseModel):
+class TaskIn(BaseModel):
     assignees: list[User] | None = Field(
         None, description='An array of users who are assigned to this task'
     )
-    attachments: list[TaskAttachment] | None = Field(
+
+
+# TODO write TaskIN
+
+class Task(BaseModel):
+    # read-write
+    title: Annotated[str, StringConstraints(min_length=1)] | None = Field(
         None,
-        description='All attachments this task has. This property is read-onlym, you must use the separate endpoint to add attachments to a task.',
-    )
-    bucket_id: int | None = Field(
-        None,
-        description='The bucket id. Will only be populated when the task is accessed via a view with buckets.\nCan be used to move a task between buckets. In that case, the new bucket must be in the same view as the old one.',
-    )
-    buckets: list[Bucket] | None = Field(
-        None,
-        description='All buckets across all views this task is part of. Only present when fetching tasks with the `expand` parameter set to `buckets`.',
-    )
-    comment_count: int | None = Field(
-        None,
-        description='Comment count of this task. Only present when fetching tasks with the `expand` parameter set to `comment_count`.',
-    )
-    comments: list[TaskComment] | None = Field(
-        None,
-        description='All comments of this task. Only present when fetching tasks with the `expand` parameter set to `comments`.',
-    )
-    cover_image_attachment_id: int | None = Field(
-        None,
-        description='If this task has a cover image, the field will return the id of the attachment that is the cover image.',
-    )
-    created: str | None = Field(
-        None,
-        description='A timestamp when this task was created. You cannot change this value.',
-    )
-    created_by: User | None = Field(
-        None, description='The user who initially created the task.'
+        description="The task text. This is what you'll see in the project."
     )
     description: str | None = Field(None, description='The task description.')
     done: bool | None = Field(None, description='Whether a task is done or not.')
-    done_at: str | None = Field(
-        None,
-        description='The time when a task was marked as done. This field is system-controlled and cannot be set via API.',
-    )
+    start_date: str | None = Field(None, description='When this task starts.')
     due_date: str | None = Field(None, description='The time when the task is due.')
     end_date: str | None = Field(None, description='When this task ends.')
+    reminders: list[TaskReminder] | None = Field(
+        None, description='An array of reminders that are associated with this task.'
+    )
+    repeat_mode: TaskRepeatMode | None = Field(
+        None,
+        description='Can have three possible values which will trigger when the task is marked as done: '
+                    '0 = repeats after the amount specified in repeat_after, '
+                    '1 = repeats all dates each months (ignoring repeat_after), '
+                    '3 = repeats from the current date rather than the last set date.',
+    )
+    repeat_after: int | None = Field(
+        None,
+        description='An amount in seconds this task repeats itself. '
+                    'If this is set, when marking the task as done, '
+                    'it will mark itself as "undone" and then increase all remindes and the due date by its amount.',
+    )
     hex_color: Annotated[str, StringConstraints(max_length=7)] | None = Field(
         None, description='The task color in hex'
     )
-    id: int | None = Field(None, description='The unique, numeric id of this task.')
+    assignees: list[User] | None = Field(
+        None,
+        description='An array of users who are assigned to this task'
+    )
     identifier: str | None = Field(
         None,
         description="The task identifier, based on the project identifier and the task's index",
     )
-    index: int | None = Field(
-        None, description='The task index, calculated per project'
-    )
     is_favorite: bool | None = Field(
         None,
-        description='True if a task is a favorite task. Favorite tasks show up in a separate "Important" project. This value depends on the user making the call to the api.',
+        description='True if a task is a favorite task. '
+                    'Favorite tasks show up in a separate "Important" project. '
+                    'This value depends on the user making the call to the api.',
     )
     is_unread: bool | None = None
-    labels: list[Label] | None = Field(
-        None,
-        description='An array of labels which are associated with this task. This property is read-only, you must use the separate endpoint to add labels to a task.',
-    )
     percent_done: float | None = Field(
         None, description='Determines how far a task is left from being done'
-    )
-    position: float | None = Field(
-        None,
-        description='The position of the task - any task project can be sorted as usual by this parameter.\nWhen accessing tasks via views with buckets, this is primarily used to sort them based on a range.\nPositions are always saved per view. They will automatically be set if you request the tasks through a view\nendpoint, otherwise they will always be 0. To update them, take a look at the Task Position endpoint.',
     )
     priority: int | None = Field(
         None,
         description='The task priority. Can be anything you want, it is possible to sort by this later.',
     )
-    project_id: int | None = Field(
-        None, description='The project this task belongs to.'
-    )
-    reactions: ReactionMap | None = Field(None, description='Reactions on that task.')
-    related_tasks: RelatedTaskMap | None = Field(
-        None, description='All related tasks, grouped by their relation kind'
-    )
-    reminders: list[TaskReminder] | None = Field(
-        None, description='An array of reminders that are associated with this task.'
-    )
-    repeat_after: int | None = Field(
-        None,
-        description='An amount in seconds this task repeats itself. If this is set, when marking the task as done, it will mark itself as "undone" and then increase all remindes and the due date by its amount.',
-    )
-    repeat_mode: TaskRepeatMode | None = Field(
-        None,
-        description='Can have three possible values which will trigger when the task is marked as done: 0 = repeats after the amount specified in repeat_after, 1 = repeats all dates each months (ignoring repeat_after), 3 = repeats from the current date rather than the last set date.',
-    )
-    start_date: str | None = Field(None, description='When this task starts.')
+
     subscription: Subscription | None = Field(
         None,
         description='The subscription status for the user reading this task. You can only read this property, use the subscription endpoints to modify it.\nWill only returned when retrieving one task.',
     )
-    title: Annotated[str, StringConstraints(min_length=1)] | None = Field(
-        None, description="The task text. This is what you'll see in the project."
+
+    # read-only
+    id: int | None = Field(None, description='The unique, numeric id of this task.')
+    bucket_id: int | None = Field(
+        None,
+        description='The bucket id. '
+                    'Will only be populated when the task is accessed via a view with buckets.'
+                    'Can be used to move a task between buckets. '
+                    'In that case, the new bucket must be in the same view as the old one.',
+    )
+    project_id: int | None = Field(
+        None, description='The project this task belongs to.'
+    )
+    cover_image_attachment_id: int | None = Field(
+        None,
+        description='If this task has a cover image, '
+                    'the field will return the id of the attachment that is the cover image.',
+    )
+    attachments: list[TaskAttachment] | None = Field(
+        None,
+        description='All attachments this task has. '
+                    'This property is read-only. '
+                    'You must use the separate endpoint to add attachments to a task.',
+    )
+    labels: list[Label] | None = Field(
+        None,
+        description='An array of labels which are associated with this task. This property is read-only, '
+                    'you must use the separate endpoint to add labels to a task.',
+    )
+    index: int | None = Field(
+        None, description='The task index, calculated per project'
+    )
+    created: str | None = Field(
+        None,
+        description='A timestamp when this task was created. '
+                    'You cannot change this value.',
     )
     updated: str | None = Field(
         None,
         description='A timestamp when this task was last updated. You cannot change this value.',
     )
+    created_by: User | None = Field(
+        None, description='The user who initially created the task.'
+    )
+    done_at: str | None = Field(
+        None,
+        description='The time when a task was marked as done. '
+                    'This field is system-controlled and cannot be set via API. ',
+    )
+    related_tasks: RelatedTaskMap | None = Field(
+        None, description='All related tasks, grouped by their relation kind'
+    )
+
+    # updates not via update task endpoint
+    position: float | None = Field(
+        None,
+        description='The position of the task - any task project can be sorted as usual by this parameter.'
+                    'When accessing tasks via views with buckets, '
+                    'this is primarily used to sort them based on a range.'
+                    'Positions are always saved per view. '
+                    'They will automatically be set if you request the tasks through a view endpoint, '
+                    'otherwise they will always be 0. '
+                    'To update them, take a look at the Task Position endpoint.',
+    )
+
+    # Parameterized
+    buckets: list[Bucket] | None = Field(
+        None,
+        description='All buckets across all views this task is part of. '
+                    'Only present when fetching tasks with the `expand` parameter set to `buckets`.',
+    )
+    comment_count: int | None = Field(
+        None,
+        description='Comment count of this task. '
+                    'Only present when fetching tasks with the `expand` parameter set to `comment_count`.',
+    )
+    comments: list[TaskComment] | None = Field(
+        None,
+        description='All comments of this task. '
+                    'Only present when fetching tasks with the `expand` parameter set to `comments`.',
+    )
+    reactions: ReactionMap | None = Field(
+        None,
+        description='All Reactions on that task. '
+                    'Only present when fetching tasks with the `expand` parameter set to `reactions`.')
 
 
 class RelatedTaskMap(RootModel[dict[str, list[Task]]]):
