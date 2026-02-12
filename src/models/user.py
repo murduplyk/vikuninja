@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
 from pydantic import BaseModel, Field, constr, StringConstraints
 
@@ -41,7 +42,7 @@ class PasswordReset(BaseModel):
 
 
 class PasswordTokenRequest(BaseModel):
-    email: constr(max_length=250) | None = None
+    email: Annotated[str, StringConstraints(max_length=250)] | None = None
 
 
 class TOTP(BaseModel):
@@ -70,7 +71,7 @@ class User(BaseModel):
         default_factory=lambda: datetime.now().isoformat(),
         description='A timestamp when this task was created. You cannot change this value.',
     )
-    email: constr(max_length=250) | None = Field(
+    email: Annotated[str, StringConstraints(max_length=250)] | None = Field(
         default="", description="The user's email address."
     )
     id: int | None = Field(default=0, description='The unique, numeric id of this user.')
@@ -79,6 +80,6 @@ class User(BaseModel):
         default_factory=lambda: datetime.now().isoformat(),
         description='A timestamp when this task was last updated. You cannot change this value.',
     )
-    username: constr(min_length=0, max_length=250) | None = Field(
+    username: Annotated[str, StringConstraints(max_length=250)] | None = Field(
         default="", description='The username of the user. Is always unique.'
     )

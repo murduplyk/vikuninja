@@ -41,7 +41,7 @@ def create_task(project_id: int, task: TaskIn) -> Task | HTTPError:
         return r.json()
 
 
-def update_task(task_id: int, task: Task) -> Task | HTTPError:
+def update_task(task_id: int, task: TaskIn) -> Task | HTTPError:
     current_task = Task.model_validate(get_task(task_id))
     updated_task = current_task.model_copy(update=task.model_dump(exclude_unset=True))
     with vikunja_client() as client:

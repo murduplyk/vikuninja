@@ -30,7 +30,10 @@ def tool_get_project(project_id: int) -> Project | HTTPError:
 
 
 @mcp.tool
-def tool_update_project(project_id: int, project: ProjectIn) -> Project | HTTPError:
+def tool_update_project(
+        project_id: int,
+        project: ProjectIn
+) -> Project | HTTPError:
     """Update a project."""
     return update_project(project_id, project)
 
@@ -42,7 +45,10 @@ def tool_delete_project(project_id: int) -> dict:
 
 
 @mcp.tool
-def tool_list_projects_tasks(project_id: int, search: SearchTasks | None = None) -> List[Task] | HTTPError:
+def tool_list_projects_tasks(
+        project_id: int,
+        search: SearchTasks | None = None
+) -> List[Task] | HTTPError:
     return list_project_tasks(project_id, search)
 
 
