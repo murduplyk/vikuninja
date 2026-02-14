@@ -8,11 +8,7 @@ import docker
 import pytest
 from docker.errors import NotFound
 import shutil
-from fastmcp import Client
-from fastmcp.client import FastMCPTransport
-from httpx import Response
 
-VIKUNJA_URL = os.getenv("VIKUNJA_URL")
 CONTAINER_DIR = Path(__file__).parent / "container_data"
 
 @pytest.fixture(scope="session", autouse=True)
@@ -23,7 +19,6 @@ def setup_db():
 def vikunja_container():
     docker_client = docker.DockerClient.from_env()
 
-    container = None
     try:
         container = docker_client.containers.get(container_id="vikunja-test")
         container.start()
@@ -56,6 +51,8 @@ service:
                 "web"
             ]
         )
+        container = docker_client.containers.get(container_id="vikunja-test")
     time.sleep(2)
     yield container
-    container.stop()
+    if container is not None:
+        container.stop()

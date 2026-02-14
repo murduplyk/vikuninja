@@ -1,66 +1,43 @@
-from httpx import Response, HTTPStatusError
+from httpx import Response
 
-from src.api.vikunja_client import vikunja_client
+from src.api.vikunja_client import vikunja_client, handle_response
 from src.models.models import ProjectIn, Project
 from src.models.searches import SearchProjects
 from src.models.web import HTTPError
 
 
-def get_project(project_id: int) -> Project | HTTPError:
-    with vikunja_client() as client:
-        r: Response = client.get(f"/projects/{project_id}")
-        try:
-            r.raise_for_status()
-        except HTTPStatusError:
-            return HTTPError(code=r.status_code, message=r.json().get("message"))
-        return r.json()
+async def get_project(project_id: int) -> Project | HTTPError:
+    async with vikunja_client() as client:
+        r: Response = await client.get(f"/projects/{project_id}")
+        return handle_response(r)
 
 
-def list_projects(search: SearchProjects) -> list[Project] | HTTPError:
-    with vikunja_client() as client:
-        r: Response = client.get(
+async def list_projects(search: SearchProjects | None = None) -> list[Project] | HTTPError:
+    async with vikunja_client() as client:
+        r: Response = await client.get(
             "/projects",
-            params=search.model_dump(),
+            params=(search or SearchProjects()).model_dump(),
         )
-        try:
-            r.raise_for_status()
-        except HTTPStatusError:
-            return HTTPError(code=r.status_code, message=r.json().get("message"))
-        return r.json()
+        return handle_response(r)
 
 
-def create_project(project: ProjectIn) -> Project | HTTPError:
+async def create_project(project: ProjectIn) -> Project | HTTPError:
     project_json = project.model_dump()
-    with vikunja_client() as client:
-        r: Response = client.put("/projects", json=project_json)
-    try:
-        r.raise_for_status()
-    except HTTPStatusError:
-        return HTTPError(code=r.status_code, message=r.json().get("message"))
-    else:
-        return r.json()
+    async with vikunja_client() as client:
+        r: Response = await client.put("/projects", json=project_json)
+    return handle_response(r)
 
-
-def update_project(project_id: int, project: ProjectIn) -> Project | HTTPError:
-    current_project = Project.model_validate(get_project(project_id))
+async def update_project(project_id: int, project: Project) -> Project | HTTPError:
+    current_project = Project.model_validate(await get_project(project_id))
     updated_project = current_project.model_copy(update=project.model_dump(exclude_unset=True))
-    with vikunja_client() as client:
-        r: Response = client.post(
+    async with vikunja_client() as client:
+        r: Response = await client.post(
             f"/projects/{project_id}", json=updated_project.model_dump()
         )
-    try:
-        r.raise_for_status()
-    except HTTPStatusError:
-        return HTTPError(code=r.status_code, message=r.json().get("message"))
-    r.raise_for_status()
-    return r.json()
+    return handle_response(r)
 
 
-def delete_project(project_id: int) -> dict | HTTPError:
-    with vikunja_client() as client:
-        r: Response = client.delete(f"/projects/{project_id}")
-        try:
-            r.raise_for_status()
-        except HTTPStatusError:
-            return HTTPError(code=r.status_code, message=r.json().get("message"))
-        return r.json()
+async def delete_project(project_id: int) -> dict | HTTPError:
+    async with vikunja_client() as client:
+        r: Response = await client.delete(f"/projects/{project_id}")
+        return handle_response(r)

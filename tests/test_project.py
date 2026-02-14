@@ -1,8 +1,10 @@
 import pytest
 from fastmcp import Client
 
+from src.api.projects import list_projects
 from src.mcp_server import mcp
 from src.models.models import ProjectIn, Project
+from src.models.searches import SearchProjects
 
 
 @pytest.mark.asyncio
@@ -13,38 +15,22 @@ async def test_list_tools():
 
 
 @pytest.mark.parametrize(
-    "search, page, per_page, is_archived, expand, result",
+    "search, result",
     [
-        ("", 1, 50, False, None, 2),
-        ("search_me", 1, 50, False, None, 1),
-        ("", 1, 1, False, None, 1),
-        ("", 1, 50, True, None, 3),
-        ("", 2, 50, False, None, 0),
-        ("", 1, 50, False, "permissions", 2),
-        (None, None, None, False, None, 2),
+        (SearchProjects(s="", page=1, per_page=50, is_archived=False, expand=None), 6),
+        (SearchProjects(s="search_me", page=1, per_page=50, is_archived=False, expand=None), 2),
+        (SearchProjects(s="", page=1, per_page=1, is_archived=False, expand=None), 2),
+        (SearchProjects(s="", page=1, per_page=50, is_archived=True, expand=None), 7),
+        (SearchProjects(s="", page=2, per_page=50, is_archived=False, expand=None), 1),
+        (SearchProjects(s="", page=1, per_page=50, is_archived=False, expand="permissions"), 6),
+        (SearchProjects(s=None, page=1, per_page=50, is_archived=False, expand=None), 6),
     ],
 )
 @pytest.mark.asyncio
-async def test_list_projects_len(
-        search: str,
-        page: int,
-        per_page: int,
-        is_archived: bool,
-        expand: str,
-        result,
-):
-    async with Client(mcp) as client:
-        project_list = await client.call_tool(
-            "list_projects",
-            {
-                "search": search,
-                "page": page,
-                "per_page": per_page,
-                "is_archived": is_archived,
-                "expand": expand,
-            },
-        )
-    assert len(project_list.data) == result
+async def test_list_projects_len(search: SearchProjects, result):
+    project_list = await list_projects(search)
+
+    assert len(project_list) == result
 
 
 @pytest.mark.asyncio

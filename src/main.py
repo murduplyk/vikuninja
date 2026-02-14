@@ -1,11 +1,9 @@
 import asyncio
 
 import fastmcp
-from dotenv import load_dotenv
 
 from src.mcp_server import mcp
 
-load_dotenv()
 
 fastmcp.settings.host = "0.0.0.0"
 fastmcp.settings.port = 8000

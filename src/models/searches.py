@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class SearchBase(BaseModel):
-    s: str = Field("", description="Search string")
+    s: str | None = Field("", description="Search string")
     page: int = Field(1, description="Page number, count starts from 1")
     per_page: int = Field(50, description="Number of items per page, 50 max by default server settings")
 
@@ -15,8 +15,8 @@ class ExpandProjects(str, Enum):
 
 class SearchProjects(SearchBase):
     is_archived: bool = Field(False, description="If true, also returns all archived projects.")
-    expand: list[ExpandProjects | None] = Field(
-        [],
+    expand: list[ExpandProjects] | ExpandProjects | None = Field(
+        None,
         description="If set to `permissions`, "
                     " the max permission the current user has on project, will be present in the response."
     )
@@ -57,8 +57,8 @@ class ExpandTasks(str, Enum):
 class SearchTasks(SearchBase):
     sort_by: SortBy = Field(SortBy.id, description="The sorting parameter")
     order_by: OrderBy = Field(OrderBy.asc, description="The ordering parameter")
-    expand: list[ExpandTasks | None] = Field(
-        [],
+    expand: list[ExpandTasks] | ExpandTasks | None = Field(
+        None,
         description="If set to `subtasks`, all subtasks will be present in the response. "
                     "If set to `buckets`, the buckets of each task will be present in the response. "
                     "If set to `reactions`, the reactions of each task will be present in the response. "
