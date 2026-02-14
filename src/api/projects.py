@@ -20,7 +20,7 @@ def list_projects(search: SearchProjects) -> list[Project] | HTTPError:
     with vikunja_client() as client:
         r: Response = client.get(
             "/projects",
-            params={search},
+            params=search.model_dump(),
         )
         try:
             r.raise_for_status()

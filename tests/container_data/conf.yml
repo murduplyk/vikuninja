@@ -1,3 +1,4 @@
+
 service:
   publicurl: http://localhost:3456
   cors:

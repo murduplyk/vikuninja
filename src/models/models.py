@@ -272,14 +272,13 @@ class Bucket(BaseModel):
 
 
 class TaskIn(BaseModel):
-    title: Annotated[str, StringConstraints(min_length=1)] | None = Field(
-        None,
+    title: Annotated[str, StringConstraints(min_length=1)] = Field(
         description="The task text. This is what you'll see in the project."
     )
     description: str | None = Field(None, description="The task description.")
     done: bool | None = Field(None, description="Whether a task is done or not.")
-    priority: int | None = Field(
-        None,
+    priority: int | None= Field(None,
+        ge=0, le=5,
         description="The task priority. "
                     "It is possible to sort by this later. "
                     "0: Unset, "

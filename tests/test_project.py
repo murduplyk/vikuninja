@@ -9,7 +9,7 @@ from src.models.models import ProjectIn, Project
 async def test_list_tools():
     async with Client(mcp) as client:
         tools = await client.list_tools()
-        assert len(tools) == 5
+        assert len(tools) == 10
 
 
 @pytest.mark.parametrize(
@@ -24,7 +24,6 @@ async def test_list_tools():
         (None, None, None, False, None, 2),
     ],
 )
-@pytest.mark.skip(reason="not implemented")
 @pytest.mark.asyncio
 async def test_list_projects_len(
         search: str,
@@ -69,7 +68,7 @@ async def test_get_project():
 
 @pytest.mark.asyncio
 async def test_update_project():
-    project_id = 3
+    project_id = 5
     new_data = ProjectIn(title="mpc_updated", description="mpc_updated description", hex_color="ff0000",
                          parent_project_id=4)
     async with Client(mcp) as client:
@@ -83,7 +82,7 @@ async def test_update_project():
 
 @pytest.mark.asyncio
 async def test_delete_project():
-    project_id = 12
+    project_id = 6
     async with Client(mcp) as client:
         client_response = await client.call_tool("tool_delete_project", {"project_id": project_id})
     assert client_response.data.get("message") == "Successfully deleted."

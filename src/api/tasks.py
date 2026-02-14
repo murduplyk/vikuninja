@@ -10,7 +10,7 @@ def list_project_tasks(project_id: int, search: SearchTasks) -> list[Task] | HTT
     with vikunja_client() as client:
         r: Response = client.get(
             f"/projects/{project_id}/views/kanban/tasks",
-            params={search.model_dump()},
+            params=search.model_dump(),
         )
         try:
             r.raise_for_status()

@@ -15,7 +15,7 @@ from httpx import Response
 VIKUNJA_URL = os.getenv("VIKUNJA_URL")
 CONTAINER_DIR = Path(__file__).parent / "container_data"
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def setup_db():
     shutil.copyfile(Path(CONTAINER_DIR / "vikunja.db.b"), Path(CONTAINER_DIR / "vikunja.db"))
 
@@ -29,35 +29,33 @@ def vikunja_container():
         container.start()
     except NotFound:
         os.makedirs(CONTAINER_DIR, exist_ok=True)
-        with open(CONTAINER_DIR, "w") as f:
+        with open(CONTAINER_DIR / "conf.yml", "w") as f:
             f.write("""
-                    service:
-                      publicurl: http://localhost:3456
-                      cors:
-                        enable: true
-                        alloworigins:
-                          - "*"
-                    """)
+service:
+  publicurl: http://localhost:3456
+  cors:
+    enable: true
+    alloworigins:
+      - "*"
+""")
         subprocess.run(
             [
                 "docker",
                 "run",
                 "-d",
-                "--name=vikunja",
+                "--name=vikunja-test",
                 "-p",
                 "3456:3456",
+                "-u",
+                "0:0",
                 "-v",
-                f"{CONTAINER_DIR}:/app/vikunja/:ro",
+                f"{CONTAINER_DIR}/conf.yml:/etc/vikunja/config.yml/:ro",
                 "-v",
                 f"{CONTAINER_DIR}:/db/:rw",
                 "vikunja/vikunja",
                 "web"
-            ],
-            check=True,
-            capture_output=True,
+            ]
         )
-    time.sleep(1)
+    time.sleep(2)
     yield container
-    container.remove()
-
-
+    container.stop()

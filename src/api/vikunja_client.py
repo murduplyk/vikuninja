@@ -3,8 +3,8 @@ from contextlib import contextmanager
 
 from httpx import Client
 
-VIKUNJA_URL = os.getenv("VIKUNJA_URL")
-VIKUNJA_TOKEN = os.getenv("VIKUNJA_TOKEN")
+VIKUNJA_URL = os.getenv("VIKUNJA_URL", "127.0.0.1:3456/api/v1")
+VIKUNJA_TOKEN = os.getenv("VIKUNJA_TOKEN", "Bearer <TOKEN>")
 
 
 @contextmanager
