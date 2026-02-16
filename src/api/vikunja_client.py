@@ -19,9 +19,15 @@ async def vikunja_client():
     ) as client:
         yield client
 
-def handle_response(r: Response) -> dict | HTTPError:
+def handle_response(r: Response) -> dict | list | HTTPError:
+    # api_response = APIResponse()
     try:
         r.raise_for_status()
     except HTTPStatusError:
+        # api_response.code = r.status_code
         return HTTPError(code=r.status_code, message=r.json().get("message"))
+    # total_pages = r.headers.get("X-Pagination-Total-Pages")
+    # if total_pages:
+    #     return r.json().update(total_pages=int(total_pages))
+    # TODO: make model for responses with ok status, pagination and data. i can't return other type than model of returning data, because fastmcp will not
     return r.json()

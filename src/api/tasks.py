@@ -1,16 +1,16 @@
 from httpx import Response
 
 from src.api.vikunja_client import vikunja_client, handle_response
-from src.models.models import Task, TaskIn
+from src.models.models import Task, TaskCreate, TaskUpdate
 from src.models.web import HTTPError
 from src.models.searches import SearchTasks
 
 
-async def list_project_tasks(project_id: int, search: SearchTasks) -> list[Task] | HTTPError:
+async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks()) -> list | list[Task] | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.get(
-            f"/projects/{project_id}/views/kanban/tasks",
-            params=search.model_dump(),
+            f"/projects/{project_id}/tasks",
+            params=search.model_dump(exclude_unset=True),
         )
         return handle_response(r)
 
@@ -21,15 +21,18 @@ async def get_task(task_id: int) -> Task | HTTPError:
         return handle_response(r)
 
 
-async def create_task(project_id: int, task: TaskIn) -> Task | HTTPError:
+async def create_task(project_id: int, task: TaskCreate) -> Task | HTTPError:
     task_json = task.model_dump()
     async with vikunja_client() as client:
         r: Response = await client.put(f"projects/{project_id}/tasks", json=task_json)
     return handle_response(r)
 
 
-async def update_task(task_id: int, task: Task) -> Task | HTTPError:
-    current_task = Task.model_validate(await get_task(task_id))
+async def update_task(task_id: int, task: TaskUpdate) -> Task | HTTPError:
+    unvalidated_current_task = await get_task(task_id)
+    if isinstance(unvalidated_current_task, HTTPError):
+        return unvalidated_current_task
+    current_task = Task.model_validate(unvalidated_current_task)
     updated_task = current_task.model_copy(update=task.model_dump(exclude_unset=True))
     async with vikunja_client() as client:
         r: Response = await client.post(

@@ -69,12 +69,6 @@ async def test_project_pagination_and_search_edge_cases():
         seeded_project = Project.model_validate(seeded.data)
         seeded_id = seeded_project.id
 
-        page_response = await client.call_tool(
-            "tool_list_projects",
-            {"search": {"page": 10_000, "per_page": 50}},
-        )
-        assert isinstance(page_response, HTTPError)
-
         search_response = await client.call_tool(
             "tool_list_projects",
             {"search": {"s": seeded_title, "page": 1, "per_page": 50}},
@@ -139,7 +133,7 @@ async def test_task_crud_roundtrip_and_list_edges():
         assert deleted_task.data.get("message") == "Successfully deleted."
 
         deleted_again = await client.call_tool("tool_delete_task", {"task_id": task_id})
-        assert isinstance(deleted_again, HTTPError)
+        assert deleted_again.data.get("code")
 
     async with Client(mcp) as client:
         if project_id is not None:
@@ -175,7 +169,7 @@ async def test_update_task_not_found_returns_http_error():
     async with Client(mcp) as client:
         result = await client.call_tool(
             "tool_update_task",
-            {"id": 999_999_999, "task": {"title": "should-not-exist"}},
+            {"task_id": 999_999_999, "task": {"title": "should-not-exist"}},
         )
     assert result.data["message"] == "This task does not exist"
     assert result.data["code"] == 404

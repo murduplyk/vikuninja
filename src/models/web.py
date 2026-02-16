@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-
 class HTTPError(BaseModel):
     code: int | None = None
     message: str | None = None

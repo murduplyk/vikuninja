@@ -1,3 +1,5 @@
+import asyncio
+
 import fastmcp
 from dotenv import load_dotenv
 

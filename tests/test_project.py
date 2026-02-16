@@ -1,9 +1,10 @@
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from src.api.projects import list_projects
 from src.mcp_server import mcp
-from src.models.models import ProjectIn, Project
+from src.models.models import Project, ProjectUpdate
 from src.models.searches import SearchProjects
 
 
@@ -43,6 +44,13 @@ async def test_create_project():
 
 
 @pytest.mark.asyncio
+async def test_create_project_requires_title():
+    async with Client(mcp) as client:
+        with pytest.raises(ToolError, match="project.title"):
+            await client.call_tool("tool_create_project", {"project": {"description": "missing-title"}})
+
+
+@pytest.mark.asyncio
 async def test_get_project():
     project_id = 1
     async with Client(mcp) as client:
@@ -55,8 +63,8 @@ async def test_get_project():
 @pytest.mark.asyncio
 async def test_update_project():
     project_id = 5
-    new_data = ProjectIn(title="mpc_updated", description="mpc_updated description", hex_color="ff0000",
-                         parent_project_id=4)
+    new_data = ProjectUpdate(title="mpc_updated", description="mpc_updated description", hex_color="ff0000",
+                             parent_project_id=4)
     async with Client(mcp) as client:
         client_response = await client.call_tool("tool_update_project",
                                                  {"project_id": project_id, "project": new_data.model_dump()})

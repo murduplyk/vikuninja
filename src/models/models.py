@@ -184,10 +184,7 @@ class ProjectView(BaseModel):
     )
 
 
-class ProjectIn(BaseModel):
-    title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
-        None, description="The title of the project. You'll see this in the overview."
-    )
+class ProjectBase(BaseModel):
     description: str | None = Field(default="", description="The description of the project.")
     hex_color: Annotated[str, StringConstraints(max_length=7)] | None = Field(
         default="", description="The hex color of this project, without # symbol."
@@ -199,7 +196,22 @@ class ProjectIn(BaseModel):
     parent_project_id: int | None = 0
 
 
-class Project(ProjectIn):
+class ProjectCreate(ProjectBase):
+    title: Annotated[str, StringConstraints(min_length=1, max_length=250)] = Field(
+        description="The title of the project. You'll see this in the overview."
+    )
+
+
+class ProjectUpdate(ProjectBase):
+    title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
+        None, description="The title of the project. You'll see this in the overview."
+    )
+
+
+class Project(ProjectBase):
+    title: Annotated[str, StringConstraints(min_length=1, max_length=250)] = Field(
+        description="The title of the project. You'll see this in the overview."
+    )
     background_blur_hash: str | None = Field(
         default="",
         description="Contains a very small version of the project background to use as a blurry preview until the actual background is loaded. Check out https://blurha.sh/ to learn how it works.",
@@ -271,10 +283,7 @@ class Bucket(BaseModel):
     )
 
 
-class TaskIn(BaseModel):
-    title: Annotated[str, StringConstraints(min_length=1)] = Field(
-        description="The task text. This is what you'll see in the project."
-    )
+class TaskBase(BaseModel):
     description: str | None = Field(None, description="The task description.")
     done: bool | None = Field(None, description="Whether a task is done or not.")
     priority: int | None= Field(None,
@@ -329,9 +338,22 @@ class TaskIn(BaseModel):
     )
 
 
-# TODO write TaskIN
+class TaskCreate(TaskBase):
+    title: Annotated[str, StringConstraints(min_length=1)] = Field(
+        description="The task text. This is what you'll see in the project."
+    )
 
-class Task(TaskIn):
+
+class TaskUpdate(TaskBase):
+    title: Annotated[str, StringConstraints(min_length=1)] | None = Field(
+        None, description="The task text. This is what you'll see in the project."
+    )
+
+
+class Task(TaskBase):
+    title: Annotated[str, StringConstraints(min_length=1)] = Field(
+        description="The task text. This is what you'll see in the project."
+    )
     # read-write
     identifier: str | None = Field(
         None,
