@@ -142,6 +142,18 @@ class TaskComment(BaseModel):
     updated: str | None = None
 
 
+class TaskCommentCreate(BaseModel):
+    comment: Annotated[str, StringConstraints(min_length=1)] = Field(
+        description="The text content of the task comment."
+    )
+
+
+class TaskCommentUpdate(BaseModel):
+    comment: Annotated[str, StringConstraints(min_length=1)] | None = Field(
+        None, description="The text content of the task comment."
+    )
+
+
 class ProjectView(BaseModel):
     bucket_configuration: list[ProjectViewBucketConfiguration] | None = Field(
         default_factory=lambda: [ProjectViewBucketConfiguration()],

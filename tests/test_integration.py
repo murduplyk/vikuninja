@@ -12,7 +12,7 @@ async def test_tools_registry_has_expected_entries():
     async with Client(mcp) as client:
         tools = await client.list_tools()
     tool_names = {tool.name for tool in tools}
-    assert len(tool_names) == 10
+    assert len(tool_names) == 15
     assert {
         "tool_list_projects",
         "tool_create_project",
@@ -24,6 +24,11 @@ async def test_tools_registry_has_expected_entries():
         "tool_create_task",
         "tool_update_task",
         "tool_delete_task",
+        "tool_list_task_comments",
+        "tool_get_task_comment",
+        "tool_create_task_comment",
+        "tool_update_task_comment",
+        "tool_delete_task_comment",
     } == tool_names
 
 
@@ -183,4 +188,14 @@ async def test_create_task_invalid_project_returns_http_error():
             {"project_id": 999_999_999, "task": {"title": "should-fail"}},
         )
     assert result.data["message"] == "This project does not exist."
+    assert result.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_get_task_comment_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "tool_get_task_comment",
+            {"task_id": 999_999_999, "comment_id": 999_999_999},
+        )
     assert result.data["code"] == 404

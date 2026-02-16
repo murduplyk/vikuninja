@@ -12,7 +12,7 @@ from src.models.searches import SearchProjects
 async def test_list_tools():
     async with Client(mcp) as client:
         tools = await client.list_tools()
-        assert len(tools) == 10
+        assert len(tools) == 15
 
 
 @pytest.mark.parametrize(

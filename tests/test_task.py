@@ -5,7 +5,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from src.mcp_server import mcp
-from src.models.models import Project, Task
+from src.models.models import Project, Task, TaskComment
 
 
 async def _safe_delete_task(client: Client, task_id: int | None) -> None:
@@ -145,3 +145,190 @@ async def test_list_project_tasks_invalid_project_returns_http_error():
         )
     assert response.data["code"] == 404
     assert "project does not exist" in response.data["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_task_comment_crud_roundtrip():
+    original_comment = f"comment-{uuid4().hex[:8]}"
+    updated_comment = f"comment-updated-{uuid4().hex[:8]}"
+
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"comment-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {"project_id": project_id, "task": {"title": f"comment-task-{uuid4().hex[:8]}"}},
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
+
+        created_comment = await client.call_tool(
+            "tool_create_task_comment",
+            {"task_id": task_id, "comment": {"comment": original_comment}},
+        )
+        comment = TaskComment.model_validate(created_comment.data)
+        comment_id = comment.id
+        assert comment.comment == original_comment
+
+        list_response = await client.call_tool(
+            "tool_list_task_comments",
+            {"task_id": task_id},
+        )
+        assert isinstance(list_response.data, list)
+        listed_comment_ids = {item["id"] for item in list_response.data}
+        assert comment_id in listed_comment_ids
+
+        fetched_comment = await client.call_tool(
+            "tool_get_task_comment",
+            {"task_id": task_id, "comment_id": comment_id},
+        )
+        fetched = TaskComment.model_validate(fetched_comment.data)
+        assert fetched.comment == original_comment
+
+        updated_comment_response = await client.call_tool(
+            "tool_update_task_comment",
+            {"task_id": task_id, "comment_id": comment_id, "comment": {"comment": updated_comment}},
+        )
+        updated = TaskComment.model_validate(updated_comment_response.data)
+        assert updated.comment == updated_comment
+
+        deleted_comment = await client.call_tool(
+            "tool_delete_task_comment",
+            {"task_id": task_id, "comment_id": comment_id},
+        )
+        assert deleted_comment.data.get("message") == "Successfully deleted."
+
+
+@pytest.mark.asyncio
+async def test_create_task_comment_requires_comment_field():
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"comment-required-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {"project_id": project_id, "task": {"title": f"comment-required-task-{uuid4().hex[:8]}"}},
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
+
+        with pytest.raises(ToolError, match="comment.comment"):
+            await client.call_tool(
+                "tool_create_task_comment",
+                {"task_id": task_id, "comment": {}},
+            )
+
+
+@pytest.mark.asyncio
+async def test_list_task_comments_invalid_task_returns_http_error():
+    async with Client(mcp) as client:
+        response = await client.call_tool(
+            "tool_list_task_comments",
+            {"task_id": 999_999_999},
+        )
+    assert response.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_list_task_comments_empty_for_new_task():
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"comment-empty-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {"project_id": project_id, "task": {"title": f"comment-empty-task-{uuid4().hex[:8]}"}},
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
+
+        response = await client.call_tool(
+            "tool_list_task_comments",
+            {"task_id": task_id},
+        )
+        assert isinstance(response.data, list)
+        assert response.data == []
+
+
+@pytest.mark.asyncio
+async def test_create_task_comment_invalid_task_returns_http_error():
+    async with Client(mcp) as client:
+        response = await client.call_tool(
+            "tool_create_task_comment",
+            {"task_id": 999_999_999, "comment": {"comment": "should-fail"}},
+        )
+    assert response.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_update_task_comment_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        response = await client.call_tool(
+            "tool_update_task_comment",
+            {
+                "task_id": 999_999_999,
+                "comment_id": 999_999_999,
+                "comment": {"comment": "should-not-exist"},
+            },
+        )
+    assert response.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_delete_task_comment_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        response = await client.call_tool(
+            "tool_delete_task_comment",
+            {"task_id": 999_999_999, "comment_id": 999_999_999},
+        )
+    assert response.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_get_task_comment_after_delete_returns_not_found():
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"comment-delete-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {"project_id": project_id, "task": {"title": f"comment-delete-task-{uuid4().hex[:8]}"}},
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
+
+        created_comment = await client.call_tool(
+            "tool_create_task_comment",
+            {"task_id": task_id, "comment": {"comment": f"delete-me-{uuid4().hex[:8]}"}},
+        )
+        comment = TaskComment.model_validate(created_comment.data)
+        comment_id = comment.id
+
+        deleted_comment = await client.call_tool(
+            "tool_delete_task_comment",
+            {"task_id": task_id, "comment_id": comment_id},
+        )
+        assert deleted_comment.data.get("message") == "Successfully deleted."
+
+        missing_comment = await client.call_tool(
+            "tool_get_task_comment",
+            {"task_id": task_id, "comment_id": comment.id},
+        )
+        assert missing_comment.data["code"] == 404
