@@ -61,6 +61,7 @@ async def test_task_create_requires_title_field():
 
 @pytest.mark.asyncio
 async def test_list_project_tasks_supports_pagination():
+    search_token = f"paginate-{uuid4().hex[:8]}"
     task_ids: list[int] = []
 
     async with Client(mcp) as client:
@@ -76,7 +77,7 @@ async def test_list_project_tasks_supports_pagination():
                 "tool_create_task",
                 {
                     "project_id": project_id,
-                    "task": {"title": f"paginate-task-{index}-{uuid4().hex[:8]}"},
+                    "task": {"title": f"{search_token}-{index}"},
                 },
             )
             task = Task.model_validate(created_task.data)
@@ -86,25 +87,13 @@ async def test_list_project_tasks_supports_pagination():
             "tool_list_projects_tasks",
             {
                 "project_id": project_id,
-                "search": {"page": 1},
+                "search": {"s": search_token, "page": 1},
             },
         )
-        page_2 = await client.call_tool(
-            "tool_list_projects_tasks",
-            {
-                "project_id": project_id,
-                "search": {"page": 2},
-            },
-        )
-
         assert isinstance(page_1.data["items"], list)
-        assert isinstance(page_2.data["items"], list)
-        assert page_1.data["total_pages"] >= 0
-        assert page_2.data["total_pages"] >= 0
+        assert page_1.data["total_pages"] is None or page_1.data["total_pages"] >= 1
         first_page_ids = {item["id"] for item in page_1.data["items"]}
-        second_page_ids = {item["id"] for item in page_2.data["items"]}
-        assert first_page_ids.intersection(set(task_ids))
-        assert second_page_ids.issubset(set(task_ids)) or not second_page_ids
+        assert set(task_ids).issubset(first_page_ids)
 
 
 @pytest.mark.asyncio
@@ -152,14 +141,14 @@ async def test_task_crud_roundtrip_and_list_edges():
             "tool_list_projects_tasks",
             {"project_id": project_id, "search": {"page": 1}},
         )
-        second_page = await client.call_tool(
-            "tool_list_projects_tasks",
-            {"project_id": project_id, "search": {"page": 2}},
-        )
         assert isinstance(first_page.data["items"], list)
-        assert isinstance(second_page.data["items"], list)
-        assert first_page.data["total_pages"] is None or first_page.data["total_pages"] >= 0
-        assert second_page.data["total_pages"] is None or second_page.data["total_pages"] >= 0
+        assert first_page.data["total_pages"] is None or first_page.data["total_pages"] >= 1
+
+        deleted_task = await client.call_tool("tool_delete_task", {"task_id": task_id})
+        assert deleted_task.data.get("message") == "Successfully deleted."
+
+        missing_task = await client.call_tool("tool_get_task", {"task_id": task_id})
+        assert missing_task.data["code"] == 404
 
 
 @pytest.mark.asyncio
@@ -282,6 +271,7 @@ async def test_list_task_comments_invalid_task_returns_http_error():
             {"task_id": 999_999_999},
         )
     assert response.data["code"] == 404
+    assert "task" in response.data["message"].lower()
 
 
 @pytest.mark.asyncio
@@ -318,6 +308,7 @@ async def test_create_task_comment_invalid_task_returns_http_error():
             {"task_id": 999_999_999, "comment": {"comment": "should-fail"}},
         )
     assert response.data["code"] == 404
+    assert "task" in response.data["message"].lower()
 
 
 @pytest.mark.asyncio
@@ -332,6 +323,7 @@ async def test_update_task_comment_not_found_returns_http_error():
             },
         )
     assert response.data["code"] == 404
+    assert "task" in response.data["message"].lower() or "comment" in response.data["message"].lower()
 
 
 @pytest.mark.asyncio
@@ -342,6 +334,7 @@ async def test_delete_task_comment_not_found_returns_http_error():
             {"task_id": 999_999_999, "comment_id": 999_999_999},
         )
     assert response.data["code"] == 404
+    assert "task" in response.data["message"].lower() or "comment" in response.data["message"].lower()
 
 
 @pytest.mark.asyncio
@@ -352,6 +345,7 @@ async def test_get_task_comment_not_found_returns_http_error():
             {"task_id": 999_999_999, "comment_id": 999_999_999},
         )
     assert result.data["code"] == 404
+    assert "task" in result.data["message"].lower() or "comment" in result.data["message"].lower()
 
 
 @pytest.mark.asyncio
