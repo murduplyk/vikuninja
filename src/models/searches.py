@@ -6,7 +6,6 @@ from pydantic import BaseModel, Field
 class SearchBase(BaseModel):
     s: str | None = Field("", description="Search string")
     page: int = Field(1, description="Page number, count starts from 1")
-    per_page: int = Field(50, description="Number of items per page, 50 max by default server settings")
 
 
 class ExpandProjects(str, Enum):

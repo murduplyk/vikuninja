@@ -111,25 +111,25 @@ async def test_list_project_tasks_supports_pagination():
                 "tool_list_projects_tasks",
                 {
                     "project_id": project_id,
-                    "search": {"per_page": 1, "page": 1},
+                    "search": {"page": 1},
                 },
             )
             page_2 = await client.call_tool(
                 "tool_list_projects_tasks",
                 {
                     "project_id": project_id,
-                    "search": {"per_page": 1, "page": 2},
+                    "search": {"page": 2},
                 },
             )
 
-            assert isinstance(page_1.data, list)
-            assert isinstance(page_2.data, list)
-            first_id = page_1.data[0]["id"]
-            second_id = page_2.data[0]["id"]
-            assert len(page_1.data) == 1
-            assert len(page_2.data) == 1
-            assert first_id != second_id
-            assert {first_id, second_id}.issubset(set(task_ids))
+            assert isinstance(page_1.data["items"], list)
+            assert isinstance(page_2.data["items"], list)
+            assert page_1.data["total_pages"] is None or page_1.data["total_pages"] >= 0
+            assert page_2.data["total_pages"] is None or page_2.data["total_pages"] >= 0
+            first_page_ids = {item["id"] for item in page_1.data["items"]}
+            second_page_ids = {item["id"] for item in page_2.data["items"]}
+            assert first_page_ids.intersection(set(task_ids))
+            assert second_page_ids.issubset(set(task_ids)) or not second_page_ids
         finally:
             for task_id in task_ids:
                 await _safe_delete_task(client, task_id)

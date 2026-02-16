@@ -5,7 +5,6 @@ from fastmcp import Client
 
 from src.mcp_server import mcp
 from src.models.models import Project, Task
-from src.models.web import HTTPError
 
 @pytest.mark.asyncio
 async def test_tools_registry_has_expected_entries():
@@ -76,16 +75,18 @@ async def test_project_pagination_and_search_edge_cases():
 
         search_response = await client.call_tool(
             "tool_list_projects",
-            {"search": {"s": seeded_title, "page": 1, "per_page": 50}},
+            {"search": {"s": seeded_title, "page": 1}},
         )
-        matched_ids = {item.get("id") for item in search_response.data}
+        matched_ids = {item.get("id") for item in search_response.data["items"]}
         assert seeded_id in matched_ids
+        assert search_response.data["total_pages"] is None or search_response.data["total_pages"] >= 1
 
         expand_response = await client.call_tool(
             "tool_list_projects",
             {"search": {"expand": ["permissions"]}},
         )
-        assert isinstance(expand_response.data, list)
+        assert isinstance(expand_response.data["items"], list)
+        assert expand_response.data["total_pages"] is None or expand_response.data["total_pages"] >= 1
     async with Client(mcp) as client:
         if seeded_id is not None:
             await client.call_tool("tool_delete_project", {"project_id": seeded_id})
@@ -125,14 +126,16 @@ async def test_task_crud_roundtrip_and_list_edges():
 
         first_page = await client.call_tool(
             "tool_list_projects_tasks",
-            {"project_id": project_id, "search": {"per_page": 1, "page": 1}},
+            {"project_id": project_id, "search": {"page": 1}},
         )
         second_page = await client.call_tool(
             "tool_list_projects_tasks",
-            {"project_id": project_id, "search": {"per_page": 1, "page": 2}},
+            {"project_id": project_id, "search": {"page": 2}},
         )
-        assert isinstance(first_page.data, list)
-        assert isinstance(second_page.data, list)
+        assert isinstance(first_page.data["items"], list)
+        assert isinstance(second_page.data["items"], list)
+        assert first_page.data["total_pages"] is None or first_page.data["total_pages"] >= 0
+        assert second_page.data["total_pages"] is None or second_page.data["total_pages"] >= 0
 
         deleted_task = await client.call_tool("tool_delete_task", {"task_id": task_id})
         assert deleted_task.data.get("message") == "Successfully deleted."

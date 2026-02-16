@@ -18,20 +18,20 @@ async def test_list_tools():
 @pytest.mark.parametrize(
     "search, result",
     [
-        (SearchProjects(s="", page=1, per_page=50, is_archived=False, expand=None), 6),
-        (SearchProjects(s="search_me", page=1, per_page=50, is_archived=False, expand=None), 2),
-        (SearchProjects(s="", page=1, per_page=1, is_archived=False, expand=None), 2),
-        (SearchProjects(s="", page=1, per_page=50, is_archived=True, expand=None), 7),
-        (SearchProjects(s="", page=2, per_page=50, is_archived=False, expand=None), 1),
-        (SearchProjects(s="", page=1, per_page=50, is_archived=False, expand="permissions"), 6),
-        (SearchProjects(s=None, page=1, per_page=50, is_archived=False, expand=None), 6),
+        (SearchProjects(s="", page=1, is_archived=False, expand=None), 6),
+        (SearchProjects(s="search_me", page=1, is_archived=False, expand=None), 2),
+        (SearchProjects(s="", page=1, is_archived=True, expand=None), 7),
+        (SearchProjects(s="", page=2, is_archived=False, expand=None), 1),
+        (SearchProjects(s="", page=1, is_archived=False, expand="permissions"), 6),
+        (SearchProjects(s=None, page=1, is_archived=False, expand=None), 6),
     ],
 )
 @pytest.mark.asyncio
 async def test_list_projects_len(search: SearchProjects, result):
     project_list = await list_projects(search)
 
-    assert len(project_list) == result
+    assert len(project_list.items) == result
+    assert project_list.total_pages is None or project_list.total_pages >= 0
 
 
 @pytest.mark.asyncio

@@ -243,8 +243,8 @@ class Project(ProjectBase):
         description="True if a project is a favorite. Favorite projects show up in a separate parent project. This value depends on the user making the call to the api.",
     )
     max_permission: Permission | None = None
-    owner: User = Field(
-        default_factory=User, description="The user who created this project."
+    owner: User | None = Field(
+        default=None, description="The user who created this project."
     )
     position: float | None = Field(
         0,

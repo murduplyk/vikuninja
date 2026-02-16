@@ -1,12 +1,9 @@
-import asyncio
-
-import httpx
 from httpx import Response
 
-from src.api.vikunja_client import vikunja_client, handle_response
+from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import ProjectCreate, Project, ProjectUpdate
 from src.models.searches import SearchProjects
-from src.models.web import HTTPError
+from src.models.web import HTTPError, PaginatedResponse
 
 
 async def get_project(project_id: int) -> Project | HTTPError:
@@ -15,14 +12,20 @@ async def get_project(project_id: int) -> Project | HTTPError:
         return handle_response(r)
 
 
-async def list_projects(search: SearchProjects = SearchProjects()) -> list | list[Project] | HTTPError:
+async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedResponse[Project] | HTTPError:
+    per_page = await get_max_items_per_page()
     async with vikunja_client() as client:
         r: Response = await client.get(
             "/projects",
-            params=search.model_dump(),
+            params={**search.model_dump(), "per_page": per_page},
         )
-        # r.headers
-        return handle_response(r)
+        response = handle_response(r)
+        if isinstance(response, PaginatedResponse):
+            return PaginatedResponse[Project](
+                items=response.items,
+                total_pages=response.total_pages,
+            )
+        return response
 
 
 async def create_project(project: ProjectCreate) -> Project | HTTPError:
