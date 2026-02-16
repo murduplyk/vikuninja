@@ -8,132 +8,103 @@ from src.mcp_server import mcp
 from src.models.models import Project, Task, TaskComment
 
 
-async def _safe_delete_task(client: Client, task_id: int | None) -> None:
-    if task_id is None:
-        return
-    await client.call_tool("tool_delete_task", {"task_id": task_id})
-
-
-async def _safe_delete_project(client: Client, project_id: int | None) -> None:
-    if project_id is None:
-        return
-    await client.call_tool("tool_delete_project", {"project_id": project_id})
-
-
 @pytest.mark.asyncio
 async def test_task_partial_update_preserves_unset_fields():
-    project_id = None
-    task_id = None
     original_title = f"partial-title-{uuid4().hex[:8]}"
     original_description = "must stay after partial update"
 
     async with Client(mcp) as client:
-        try:
-            created_project = await client.call_tool(
-                "tool_create_project",
-                {"project": {"title": f"task-parent-{uuid4().hex[:8]}"}},
-            )
-            project = Project.model_validate(created_project.data)
-            project_id = project.id
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"task-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
 
-            created_task = await client.call_tool(
-                "tool_create_task",
-                {
-                    "project_id": project_id,
-                    "task": {"title": original_title, "description": original_description, "priority": 1},
-                },
-            )
-            task = Task.model_validate(created_task.data)
-            task_id = task.id
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {
+                "project_id": project_id,
+                "task": {"title": original_title, "description": original_description, "priority": 1},
+            },
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
 
-            updated_task = await client.call_tool(
-                "tool_update_task",
-                {"task_id": task_id, "task": {"priority": 5}},
-            )
-            updated = Task.model_validate(updated_task.data)
+        updated_task = await client.call_tool(
+            "tool_update_task",
+            {"task_id": task_id, "task": {"priority": 5}},
+        )
+        updated = Task.model_validate(updated_task.data)
 
-            assert updated.priority == 5
-            assert updated.title == original_title
-            assert updated.description == original_description
-        finally:
-            await _safe_delete_task(client, task_id)
-            await _safe_delete_project(client, project_id)
+        assert updated.priority == 5
+        assert updated.title == original_title
+        assert updated.description == original_description
 
 
 @pytest.mark.asyncio
 async def test_task_create_requires_title_field():
-    project_id = None
-
     async with Client(mcp) as client:
-        try:
-            created_project = await client.call_tool(
-                "tool_create_project",
-                {"project": {"title": f"required-title-parent-{uuid4().hex[:8]}"}},
-            )
-            project = Project.model_validate(created_project.data)
-            project_id = project.id
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"required-title-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
 
-            with pytest.raises(ToolError, match="task.title"):
-                await client.call_tool(
-                    "tool_create_task",
-                    {"project_id": project_id, "task": {"priority": 1}},
-                )
-        finally:
-            await _safe_delete_project(client, project_id)
+        with pytest.raises(ToolError, match="task.title"):
+            await client.call_tool(
+                "tool_create_task",
+                {"project_id": project_id, "task": {"priority": 1}},
+            )
 
 
 @pytest.mark.asyncio
 async def test_list_project_tasks_supports_pagination():
-    project_id = None
     task_ids: list[int] = []
 
     async with Client(mcp) as client:
-        try:
-            created_project = await client.call_tool(
-                "tool_create_project",
-                {"project": {"title": f"paginate-parent-{uuid4().hex[:8]}"}},
-            )
-            project = Project.model_validate(created_project.data)
-            project_id = project.id
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"paginate-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
 
-            for index in range(2):
-                created_task = await client.call_tool(
-                    "tool_create_task",
-                    {
-                        "project_id": project_id,
-                        "task": {"title": f"paginate-task-{index}-{uuid4().hex[:8]}"},
-                    },
-                )
-                task = Task.model_validate(created_task.data)
-                task_ids.append(task.id)
-
-            page_1 = await client.call_tool(
-                "tool_list_projects_tasks",
+        for index in range(2):
+            created_task = await client.call_tool(
+                "tool_create_task",
                 {
                     "project_id": project_id,
-                    "search": {"page": 1},
+                    "task": {"title": f"paginate-task-{index}-{uuid4().hex[:8]}"},
                 },
             )
-            page_2 = await client.call_tool(
-                "tool_list_projects_tasks",
-                {
-                    "project_id": project_id,
-                    "search": {"page": 2},
-                },
-            )
+            task = Task.model_validate(created_task.data)
+            task_ids.append(task.id)
 
-            assert isinstance(page_1.data["items"], list)
-            assert isinstance(page_2.data["items"], list)
-            assert page_1.data["total_pages"] is None or page_1.data["total_pages"] >= 0
-            assert page_2.data["total_pages"] is None or page_2.data["total_pages"] >= 0
-            first_page_ids = {item["id"] for item in page_1.data["items"]}
-            second_page_ids = {item["id"] for item in page_2.data["items"]}
-            assert first_page_ids.intersection(set(task_ids))
-            assert second_page_ids.issubset(set(task_ids)) or not second_page_ids
-        finally:
-            for task_id in task_ids:
-                await _safe_delete_task(client, task_id)
-            await _safe_delete_project(client, project_id)
+        page_1 = await client.call_tool(
+            "tool_list_projects_tasks",
+            {
+                "project_id": project_id,
+                "search": {"page": 1},
+            },
+        )
+        page_2 = await client.call_tool(
+            "tool_list_projects_tasks",
+            {
+                "project_id": project_id,
+                "search": {"page": 2},
+            },
+        )
+
+        assert isinstance(page_1.data["items"], list)
+        assert isinstance(page_2.data["items"], list)
+        assert page_1.data["total_pages"] >= 0
+        assert page_2.data["total_pages"] >= 0
+        first_page_ids = {item["id"] for item in page_1.data["items"]}
+        second_page_ids = {item["id"] for item in page_2.data["items"]}
+        assert first_page_ids.intersection(set(task_ids))
+        assert second_page_ids.issubset(set(task_ids)) or not second_page_ids
 
 
 @pytest.mark.asyncio
@@ -145,6 +116,80 @@ async def test_list_project_tasks_invalid_project_returns_http_error():
         )
     assert response.data["code"] == 404
     assert "project does not exist" in response.data["message"].lower()
+
+
+@pytest.mark.asyncio
+async def test_task_crud_roundtrip_and_list_edges():
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "tool_create_project",
+            {"project": {"title": f"task-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+        assert project_id is not None
+
+        created_task = await client.call_tool(
+            "tool_create_task",
+            {"project_id": project_id, "task": {"title": f"task-{uuid4().hex[:8]}"}},
+        )
+        task = Task.model_validate(created_task.data)
+        task_id = task.id
+        assert task_id is not None
+
+        fetched_task = await client.call_tool("tool_get_task", {"task_id": task_id})
+        fetched = Task.model_validate(fetched_task.data)
+        assert fetched.id == task_id
+
+        updated_task = await client.call_tool(
+            "tool_update_task",
+            {"task_id": task_id, "task": {"title": f"updated-{uuid4().hex[:8]}", "priority": 5}},
+        )
+        updated = Task.model_validate(updated_task.data)
+        assert updated.priority == 5
+
+        first_page = await client.call_tool(
+            "tool_list_projects_tasks",
+            {"project_id": project_id, "search": {"page": 1}},
+        )
+        second_page = await client.call_tool(
+            "tool_list_projects_tasks",
+            {"project_id": project_id, "search": {"page": 2}},
+        )
+        assert isinstance(first_page.data["items"], list)
+        assert isinstance(second_page.data["items"], list)
+        assert first_page.data["total_pages"] is None or first_page.data["total_pages"] >= 0
+        assert second_page.data["total_pages"] is None or second_page.data["total_pages"] >= 0
+
+
+@pytest.mark.asyncio
+async def test_get_task_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        result = await client.call_tool("tool_get_task", {"task_id": 999_999_999})
+    assert result.data["message"] == "This task does not exist"
+    assert result.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_update_task_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "tool_update_task",
+            {"task_id": 999_999_999, "task": {"title": "should-not-exist"}},
+        )
+    assert result.data["message"] == "This task does not exist"
+    assert result.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_create_task_invalid_project_returns_http_error():
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "tool_create_task",
+            {"project_id": 999_999_999, "task": {"title": "should-fail"}},
+        )
+    assert result.data["message"] == "This project does not exist."
+    assert result.data["code"] == 404
 
 
 @pytest.mark.asyncio
@@ -179,8 +224,9 @@ async def test_task_comment_crud_roundtrip():
             "tool_list_task_comments",
             {"task_id": task_id},
         )
-        assert isinstance(list_response.data, list)
-        listed_comment_ids = {item["id"] for item in list_response.data}
+        assert isinstance(list_response.data["items"], list)
+        assert list_response.data["total_pages"] >= 0
+        listed_comment_ids = {item["id"] for item in list_response.data["items"]}
         assert comment_id in listed_comment_ids
 
         fetched_comment = await client.call_tool(
@@ -259,8 +305,9 @@ async def test_list_task_comments_empty_for_new_task():
             "tool_list_task_comments",
             {"task_id": task_id},
         )
-        assert isinstance(response.data, list)
-        assert response.data == []
+        assert isinstance(response.data["items"], list)
+        assert response.data["items"] == []
+        assert response.data["total_pages"] >= 0
 
 
 @pytest.mark.asyncio
@@ -295,6 +342,16 @@ async def test_delete_task_comment_not_found_returns_http_error():
             {"task_id": 999_999_999, "comment_id": 999_999_999},
         )
     assert response.data["code"] == 404
+
+
+@pytest.mark.asyncio
+async def test_get_task_comment_not_found_returns_http_error():
+    async with Client(mcp) as client:
+        result = await client.call_tool(
+            "tool_get_task_comment",
+            {"task_id": 999_999_999, "comment_id": 999_999_999},
+        )
+    assert result.data["code"] == 404
 
 
 @pytest.mark.asyncio
