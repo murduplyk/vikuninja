@@ -93,26 +93,45 @@ class TaskRepeatMode(IntEnum):
     TaskRepeatModeFromCurrentDate = 2
 
 
-class Label(BaseModel):
-    created: str | None = Field(
-        None,
-        description="A timestamp when this label was created. You cannot change this value.",
-    )
-    created_by: User | None = Field(
-        None, description="The user who created this label"
-    )
+class LabelCreate(BaseModel):
     description: str | None = Field(None, description="The label description.")
     hex_color: Annotated[str, StringConstraints(max_length=7)] | None = Field(
         None, description="The color this label has in hex format."
     )
-    id: int | None = Field(None, description="The unique, numeric id of this label.")
     title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
         None,
-        description="The title of the label. You'll see this one on tasks associated with it.",
+        description="The title of the label. "
+                    "You'll see this one on tasks associated with it.",
     )
+
+class LabelUpdate(LabelCreate):
+    pass
+
+
+class LabelTask(BaseModel):
+    created: str | None = Field(
+        None,
+        description="A timestamp when this task-label relation was created. You cannot change this value.",
+    )
+    label_id: int = Field(
+        description="The label id you want to associate with a task."
+    )
+
+
+class Label(LabelCreate):
+    created: str | None = Field(
+        None,
+        description="A timestamp when this label was created. "
+                    "You cannot change this value.",
+    )
+    created_by: User | None = Field(
+        default_factory=User, description="The user who created this label"
+    )
+    id: int | None = Field(None, description="The unique, numeric id of this label.")
     updated: str | None = Field(
         None,
-        description="A timestamp when this label was last updated. You cannot change this value.",
+        description="A timestamp when this label was last updated. "
+                    "You cannot change this value.",
     )
 
 
@@ -298,17 +317,17 @@ class Bucket(BaseModel):
 class TaskBase(BaseModel):
     description: str | None = Field(None, description="The task description.")
     done: bool | None = Field(None, description="Whether a task is done or not.")
-    priority: int | None= Field(None,
-        ge=0, le=5,
-        description="The task priority. "
-                    "It is possible to sort by this later. "
-                    "0: Unset, "
-                    "1: Low, "
-                    "2: Medium, "
-                    "3: High, "
-                    "4: Urgent, "
-                    "5: DO NOW."
-    )
+    priority: int | None = Field(None,
+                                 ge=0, le=5,
+                                 description="The task priority. "
+                                             "It is possible to sort by this later. "
+                                             "0: Unset, "
+                                             "1: Low, "
+                                             "2: Medium, "
+                                             "3: High, "
+                                             "4: Urgent, "
+                                             "5: DO NOW."
+                                 )
     assignees: list[User] | None = Field(
         None, description="An array of users who are assigned to this task"
     )
