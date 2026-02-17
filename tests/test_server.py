@@ -9,7 +9,7 @@ async def test_tools_registry_has_expected_entries():
     async with Client(mcp) as client:
         tools = await client.list_tools()
     tool_names = {tool.name for tool in tools}
-    assert len(tool_names) == 15
+    assert len(tool_names) == 22
     assert {
         "tool_list_projects",
         "tool_create_project",
@@ -26,4 +26,11 @@ async def test_tools_registry_has_expected_entries():
         "tool_create_task_comment",
         "tool_update_task_comment",
         "tool_delete_task_comment",
+        "tool_list_labels",
+        "tool_get_label",
+        "tool_create_label",
+        "tool_update_label",
+        "tool_delete_label",
+        "tool_add_label_task",
+        "tool_remove_label_task",
     } == tool_names

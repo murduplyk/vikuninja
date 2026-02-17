@@ -356,14 +356,16 @@ class Team(BaseModel):
     )
     updated: str | None = Field(
         None,
-        description='A timestamp when this relation was last updated. You cannot change this value.',
+        description='A timestamp when this relation was last updated. '
+                    'You cannot change this value.',
     )
 
 
 class TeamWithPermission(BaseModel):
     created: str | None = Field(
         None,
-        description='A timestamp when this relation was created. You cannot change this value.',
+        description='A timestamp when this relation was created. '
+                    'You cannot change this value.',
     )
     created_by: user_1.User | None = Field(
         None, description='The user who created this team.'
@@ -391,7 +393,8 @@ class TeamWithPermission(BaseModel):
     permission: Permission | None = None
     updated: str | None = Field(
         None,
-        description='A timestamp when this relation was last updated. You cannot change this value.',
+        description='A timestamp when this relation was last updated. '
+                    'You cannot change this value.',
     )
 
 
@@ -403,7 +406,8 @@ class Webhook(BaseModel):
     )
     created: str | None = Field(
         None,
-        description='A timestamp when this webhook target was created. You cannot change this value.',
+        description='A timestamp when this webhook target was created. '
+                    'You cannot change this value.',
     )
     created_by: user_1.User | None = Field(
         None, description='The user who initially created the webhook target.'
@@ -417,7 +421,8 @@ class Webhook(BaseModel):
     )
     secret: str | None = Field(
         None,
-        description='If provided, webhook requests will be signed using HMAC. Check out the docs about how to use this: https://vikunja.io/docs/webhooks/#signing',
+        description='If provided, webhook requests will be signed using HMAC. '
+                    'Check out the docs about how to use this: https://vikunja.io/docs/webhooks/#signing',
     )
     target_url: str | None = Field(
         None,
@@ -425,12 +430,9 @@ class Webhook(BaseModel):
     )
     updated: str | None = Field(
         None,
-        description='A timestamp when this webhook target was last updated. You cannot change this value.',
+        description='A timestamp when this webhook target was last updated. '
+                    'You cannot change this value.',
     )
-
-class ProjectViewIn(BaseModel):
-    # TODO
-    pass
 
 
 class ProjectDuplicate(BaseModel):
