@@ -364,9 +364,9 @@ class TaskBase(BaseModel):
                     "Favorite tasks show up in a separate \"Important\" project. "
                     "This value depends on the user making the call to the api.",
     )
-    related_tasks: RelatedTaskMap | None = Field(
-        None, description="All related tasks, grouped by their relation kind"
-    )
+    # related_tasks: RelatedTaskMap | None = Field(
+    #     None, description="All related tasks, grouped by their relation kind"
+    # )
 
 
 class TaskCreate(TaskBase):
@@ -379,17 +379,13 @@ class TaskUpdate(TaskBase):
     title: Annotated[str, StringConstraints(min_length=1)] | None = Field(
         None, description="The task text. This is what you'll see in the project."
     )
-
-
-class Task(TaskBase):
-    title: Annotated[str, StringConstraints(min_length=1)] = Field(
-        description="The task text. This is what you'll see in the project."
-    )
-    # read-write
     identifier: str | None = Field(
         None,
         description="The task identifier, based on the project identifier and the task's index",
     )
+
+class Task(TaskBase):
+    # read-write
     is_unread: bool | None = None
 
     # read-only
@@ -460,26 +456,28 @@ class Task(TaskBase):
     )
 
     # Parameterized
-    buckets: list[Bucket] | None = Field(
-        None,
-        description="All buckets across all views this task is part of. "
-                    "Only present when fetching tasks with the `expand` parameter set to `buckets`.",
-    )
-    comment_count: int | None = Field(
-        None,
-        description="Comment count of this task. "
-                    "Only present when fetching tasks with the `expand` parameter set to `comment_count`.",
-    )
-    comments: list[TaskComment] | None = Field(
-        None,
-        description="All comments of this task. "
-                    "Only present when fetching tasks with the `expand` parameter set to `comments`.",
-    )
-    reactions: ReactionMap | None = Field(
-        None,
-        description="All Reactions on that task. "
-                    "Only present when fetching tasks with the `expand` parameter set to `reactions`.")
+    # buckets: list[Bucket] | None = Field(
+    #     None,
+    #     description="All buckets across all views this task is part of. "
+    #                 "Only present when fetching tasks with the `expand` parameter set to `buckets`.",
+    # )
+    # comment_count: int | None = Field(
+    #     None,
+    #     description="Comment count of this task. "
+    #                 "Only present when fetching tasks with the `expand` parameter set to `comment_count`.",
+    # )
+    # comments: list[TaskComment] | None = Field(
+    #     None,
+    #     description="All comments of this task. "
+    #                 "Only present when fetching tasks with the `expand` parameter set to `comments`.",
+    # )
+    # reactions: ReactionMap | None = Field(
+    #     None,
+    #     description="All Reactions on that task. "
+    #                 "Only present when fetching tasks with the `expand` parameter set to `reactions`.")
 
 
-class RelatedTaskMap(RootModel[dict[str, list[Task]]]):
-    root: dict[str, list[Task]]
+# class RelatedTaskMap(RootModel[dict[str, list[Task]]]):
+#     root: dict[str, list[Task]]
+
+# TODO: add striping # hex_color on model validation
