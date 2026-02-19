@@ -26,7 +26,7 @@ async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedRespo
         )
 
 
-async def list_task_labels(task_id: int, search: SearchBase) -> PaginatedResponse[Label] | HTTPError:
+async def list_task_labels(task_id: int, search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:
     per_page = await get_max_items_per_page()
     async with vikunja_client() as client:
         r: Response = await client.get(
