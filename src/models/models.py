@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import IntEnum, Enum
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, RootModel
 
@@ -77,7 +77,7 @@ class TaskReminder(BaseModel):
                     "Negative values mean the reminder triggers before the date. "
                     "Default: 0, tiggers when RelativeTo is due.",
     )
-    relative_to: ReminderRelation | None = Field(
+    relative_to: Literal["due_date", "start_date", "end_date"] | None = Field(
         None,
         description="The name of the date field to which the relative period refers to.",
     )
@@ -103,6 +103,7 @@ class LabelCreate(BaseModel):
         description="The title of the label. "
                     "You'll see this one on tasks associated with it.",
     )
+
 
 class LabelUpdate(LabelCreate):
     pass
@@ -178,8 +179,8 @@ class ProjectView(BaseModel):
         default_factory=lambda: [ProjectViewBucketConfiguration()],
         description="When the bucket configuration mode is not `manual`, this field holds the options of that configuration.",
     )
-    bucket_configuration_mode: BucketConfigurationMode = Field(
-        BucketConfigurationMode.none,
+    bucket_configuration_mode: Literal["none", "manual", "filter"] = Field(
+        "none",
         description="The bucket configuration mode. Can be `none`, `manual` or `filter`. `manual` allows to move tasks between buckets as you normally would. `filter` creates buckets based on a filter for each bucket.",
     )
     created: str | None = Field(
@@ -209,8 +210,8 @@ class ProjectView(BaseModel):
         None,
         description="A timestamp when this view was updated. You cannot change this value.",
     )
-    view_kind: ViewKind = Field(
-        ViewKind.list,
+    view_kind: Literal["list", "gantt", "table", "kanban"] = Field(
+        "list",
         description="The kind of this view. Can be `list`, `gantt`, `table` or `kanban`.",
     )
 
@@ -261,7 +262,7 @@ class Project(ProjectBase):
         default=False,
         description="True if a project is a favorite. Favorite projects show up in a separate parent project. This value depends on the user making the call to the api.",
     )
-    max_permission: Permission | None = None
+    max_permission: Literal[0, 1, 2] | None = None
     owner: User | None = Field(
         default=None, description="The user who created this project."
     )
@@ -317,17 +318,17 @@ class Bucket(BaseModel):
 class TaskBase(BaseModel):
     description: str | None = Field(None, description="The task description.")
     done: bool | None = Field(None, description="Whether a task is done or not.")
-    priority: int | None = Field(None,
-                                 ge=0, le=5,
-                                 description="The task priority. "
-                                             "It is possible to sort by this later. "
-                                             "0: Unset, "
-                                             "1: Low, "
-                                             "2: Medium, "
-                                             "3: High, "
-                                             "4: Urgent, "
-                                             "5: DO NOW."
-                                 )
+    priority: Literal[0, 1, 2, 3, 4, 5] | None = Field(
+        None,
+        description="The task priority. "
+                    "It is possible to sort by this later. "
+                    "0: Unset, "
+                    "1: Low, "
+                    "2: Medium, "
+                    "3: High, "
+                    "4: Urgent, "
+                    "5: DO NOW."
+    )
     assignees: list[User] | None = Field(
         None, description="An array of users who are assigned to this task"
     )
@@ -341,12 +342,12 @@ class TaskBase(BaseModel):
                     "If this is set, when marking the task as done, "
                     "it will mark itself as \"undone\" and then increase all remindes and the due date by its amount.",
     )
-    repeat_mode: TaskRepeatMode | None = Field(
+    repeat_mode: Literal[0, 1, 2] | None = Field(
         None,
         description="Can have three possible values which will trigger when the task is marked as done: "
                     "0 = repeats after the amount specified in repeat_after, "
                     "1 = repeats all dates each months (ignoring repeat_after), "
-                    "3 = repeats from the current date rather than the last set date.",
+                    "2 = repeats from the current date rather than the last set date.",
     )
     reminders: list[TaskReminder] | None = Field(
         None, description="An array of reminders that are associated with this task."
@@ -384,7 +385,8 @@ class TaskUpdate(TaskBase):
         description="The task identifier, based on the project identifier and the task's index",
     )
 
-class Task(TaskBase):
+
+class Task(TaskUpdate):
     # read-write
     is_unread: bool | None = None
 
@@ -414,7 +416,7 @@ class Task(TaskBase):
     labels: list[Label] | None = Field(
         None,
         description="An array of labels which are associated with this task. This property is read-only, "
-                    "you must use the separate endpoint to add labels to a task.",
+                    "you must use the remove/add_task_label endpoint to change labels assigned to a task.",
     )
     index: int | None = Field(
         None, description="The task index, calculated per project"
@@ -475,7 +477,6 @@ class Task(TaskBase):
     #     None,
     #     description="All Reactions on that task. "
     #                 "Only present when fetching tasks with the `expand` parameter set to `reactions`.")
-
 
 # class RelatedTaskMap(RootModel[dict[str, list[Task]]]):
 #     root: dict[str, list[Task]]

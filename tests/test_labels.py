@@ -118,7 +118,7 @@ async def test_add_label_task_missing_task_returns_http_error():
         label = Label.model_validate(created_label.data)
         result = await client.call_tool(
             "tool_add_label_task",
-            {"task_id": 999_999_999, "label": {"label_id": label.id}},
+            {"task_id": 999_999_999, "label_id": label.id},
         )
     assert result.data["code"] == 404
     assert result.data["message"] == "This task does not exist"
@@ -145,7 +145,7 @@ async def test_add_label_task_existing_task_returns_relation_payload():
         label = Label.model_validate(created_label.data)
         result = await client.call_tool(
             "tool_add_label_task",
-            {"task_id": task.id, "label": {"label_id": label.id}},
+            {"task_id": task.id, "label_id": label.id},
         )
     assert isinstance(result.data, dict)
     assert result.data["label_id"] == label.id
@@ -188,7 +188,7 @@ async def test_remove_label_task_existing_task_succeeds():
         label = Label.model_validate(created_label.data)
         added = await client.call_tool(
             "tool_add_label_task",
-            {"task_id": task.id, "label": {"label_id": label.id}},
+            {"task_id": task.id, "label_id": label.id},
         )
         assert added.data["label_id"] == label.id
         result = await client.call_tool(

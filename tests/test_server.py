@@ -31,6 +31,6 @@ async def test_tools_registry_has_expected_entries():
         "tool_create_label",
         "tool_update_label",
         "tool_delete_label",
-        "tool_add_label_task",
-        "tool_remove_label_task",
+        "tool_add_task_label",
+        "tool_remove_task_label",
     } == tool_names

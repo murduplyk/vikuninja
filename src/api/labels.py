@@ -66,14 +66,14 @@ async def delete_label(label_id: int) -> dict | HTTPError:
         return handle_response(r)
 
 
-async def add_label_task(task_id: int, label_id: int) -> LabelTask | HTTPError:
+async def add_task_label(task_id: int, label_id: int) -> LabelTask | HTTPError:
     # label_json = label_id.model_dump()
     async with vikunja_client() as client:
         r: Response = await client.put(f"/tasks/{task_id}/labels", json={"label_id": label_id})
         return handle_response(r)
 
 
-async def remove_label_task(task_id: int, label_id: int) -> dict | HTTPError:
+async def remove_task_label(task_id: int, label_id: int) -> dict | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.delete(f"/tasks/{task_id}/labels/{label_id}")
         return handle_response(r)

@@ -1,4 +1,4 @@
-from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -8,8 +8,7 @@ class SearchBase(BaseModel):
     page: int = Field(1, description="Page number, count starts from 1")
 
 
-class ExpandProjects(str, Enum):
-    permissions = "permissions"
+ExpandProjects = Literal["permissions"]
 
 
 class SearchProjects(SearchBase):
@@ -21,41 +20,36 @@ class SearchProjects(SearchBase):
     )
 
 
-class SortBy(str, Enum):
-    id = "id"
-    title = "title"
-    description = "description"
-    done = "done"
-    done_at = "done_at"
-    due_date = "due_date"
-    created_by_id = "created_by_id"
-    project_id = "project_id"
-    repeat_after = "repeat_after"
-    priority = "priority"
-    start_date = "start_date"
-    end_date = "end_date"
-    hex_color = "hex_color"
-    percent_done = "percent_done"
-    uid = "uid"
-    created = "created"
-    updated = "updated"
+SortBy = Literal[
+    "id",
+    "title",
+    "description",
+    "done",
+    "done_at",
+    "due_date",
+    "created_by_id",
+    "project_id",
+    "repeat_after",
+    "priority",
+    "start_date",
+    "end_date",
+    "hex_color",
+    "percent_done",
+    "uid",
+    "created",
+    "updated",
+]
 
 
-class OrderBy(str, Enum):
-    asc = "asc"
-    desc = "desc"
+OrderBy = Literal["asc", "desc"]
 
 
-class ExpandTasks(str, Enum):
-    subtasks = "subtasks"
-    buckets = "buckets"
-    reactions = "reactions"
-    comments = "comments"
+ExpandTasks = Literal["subtasks", "buckets", "reactions", "comments"]
 
 
 class SearchTasks(SearchBase):
-    sort_by: SortBy = Field(SortBy.id, description="The sorting parameter")
-    order_by: OrderBy = Field(OrderBy.asc, description="The ordering parameter")
+    sort_by: SortBy = Field("id", description="The sorting parameter")
+    order_by: OrderBy = Field("asc", description="The ordering parameter")
     expand: list[ExpandTasks] | ExpandTasks | None = Field(
         None,
         description="If set to `subtasks`, all subtasks will be present in the response. "
