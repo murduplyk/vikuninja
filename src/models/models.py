@@ -1,40 +1,12 @@
 from __future__ import annotations
 
 from datetime import datetime
-from enum import IntEnum, Enum
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field, StringConstraints, RootModel
 
 from src.models.user import User
 from src.models.files import File
-
-
-class Permission(IntEnum):
-    PermissionRead = 0
-    PermissionWrite = 1
-    PermissionAdmin = 2
-
-
-class BucketConfigurationMode(str, Enum):
-    none = "none"
-    manual = "manual"
-    filter = "filter"
-    manual_1 = "manual"
-
-
-class ViewKind(str, Enum):
-    list = "list"
-    gantt = "gantt"
-    table = "table"
-    kanban = "kanban"
-
-
-class ReminderRelation(str, Enum):
-    ReminderRelationDueDate = "due_date"
-    ReminderRelationStartDate = "start_date"
-    ReminderRelationEndDate = "end_date"
-
 
 class Subscription(BaseModel):
     created: str | None = Field(
@@ -85,12 +57,6 @@ class TaskReminder(BaseModel):
         None,
         description="The absolute time when the user wants to be reminded of the task.",
     )
-
-
-class TaskRepeatMode(IntEnum):
-    TaskRepeatModeDefault = 0
-    TaskRepeatModeMonth = 1
-    TaskRepeatModeFromCurrentDate = 2
 
 
 class LabelCreate(BaseModel):
