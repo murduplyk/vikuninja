@@ -12,7 +12,7 @@ async def get_label(label_id: int) -> Label | HTTPError:
         return handle_response(r)
 
 
-async def list_users_labels(search: SearchBase) -> PaginatedResponse[Label] | HTTPError:
+async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:
     per_page = await get_max_items_per_page()
     async with vikunja_client() as client:
         r: Response = await client.get(
