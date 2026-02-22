@@ -2,7 +2,7 @@
 
 This repository provides:
 - an MCP server exposing Vikunja tools (`src/main.py`, `src/mcp_server.py`)
-- an ADK agent configured to use that MCP server (`src/agents/agent.py`)
+- a Google ADK multi-agent setup with a root delegator and entity specialists (`src/agents/agent.py`)
 
 ## Requirements
 
