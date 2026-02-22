@@ -12,7 +12,7 @@ from src.models.models import Project
 async def test_create_project_requires_title():
     async with Client(mcp) as client:
         with pytest.raises(ToolError, match="project.title"):
-            await client.call_tool("tool_create_project", {"project": {"description": "missing-title"}})
+            await client.call_tool("create_project", {"project": {"description": "missing-title"}})
 
 
 @pytest.mark.asyncio
@@ -21,29 +21,29 @@ async def test_project_crud_roundtrip():
 
     async with Client(mcp) as client:
         created = await client.call_tool(
-            "tool_create_project",
+            "create_project",
             {"project": {"title": project_title, "description": "integration description"}},
         )
         created_project = Project.model_validate(created.data)
         project_id = created_project.id
         assert project_id is not None
 
-        fetched = await client.call_tool("tool_get_project", {"project_id": project_id})
+        fetched = await client.call_tool("get_project", {"project_id": project_id})
         fetched_project = Project.model_validate(fetched.data)
         assert fetched_project.title == project_title
 
         updated_title = f"{project_title}-updated"
         updated = await client.call_tool(
-            "tool_update_project",
+            "update_project",
             {"project_id": project_id, "project": {"title": updated_title}},
         )
         updated_project = Project.model_validate(updated.data)
         assert updated_project.title == updated_title
 
-        deleted = await client.call_tool("tool_delete_project", {"project_id": project_id})
+        deleted = await client.call_tool("delete_project", {"project_id": project_id})
         assert deleted.data.get("message") == "Successfully deleted."
 
-        missing = await client.call_tool("tool_get_project", {"project_id": project_id})
+        missing = await client.call_tool("get_project", {"project_id": project_id})
         assert missing.data["code"] == 404
 
 
@@ -53,14 +53,14 @@ async def test_project_search_and_expand():
 
     async with Client(mcp) as client:
         seeded = await client.call_tool(
-            "tool_create_project",
+            "create_project",
             {"project": {"title": seeded_title}},
         )
         seeded_project = Project.model_validate(seeded.data)
         seeded_id = seeded_project.id
 
         search_response = await client.call_tool(
-            "tool_list_projects",
+            "list_projects",
             {"search": {"s": seeded_title, "page": 1}},
         )
         matched_ids = {item.get("id") for item in search_response.data["items"]}
@@ -68,7 +68,7 @@ async def test_project_search_and_expand():
         assert search_response.data["total_pages"] is None or search_response.data["total_pages"] >= 1
 
         expand_response = await client.call_tool(
-            "tool_list_projects",
+            "list_projects",
             {"search": {"expand": ["permissions"]}},
         )
         assert isinstance(expand_response.data["items"], list)
@@ -78,7 +78,7 @@ async def test_project_search_and_expand():
 @pytest.mark.asyncio
 async def test_get_project_not_found_returns_http_error():
     async with Client(mcp) as client:
-        result = await client.call_tool("tool_get_project", {"project_id": 999_999_999})
+        result = await client.call_tool("get_project", {"project_id": 999_999_999})
     assert result.data["message"] == "This project does not exist."
     assert result.data["code"] == 404
 
@@ -87,7 +87,7 @@ async def test_get_project_not_found_returns_http_error():
 async def test_update_project_not_found_returns_http_error():
     async with Client(mcp) as client:
         result = await client.call_tool(
-            "tool_update_project",
+            "update_project",
             {"project_id": 999_999_999, "project": {"title": "should-not-exist"}},
         )
     assert result.data["message"] == "This project does not exist."

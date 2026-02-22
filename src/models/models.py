@@ -382,7 +382,7 @@ class Task(TaskUpdate):
     labels: list[Label] | None = Field(
         None,
         description="An array of labels which are associated with this task. This property is read-only, "
-                    "you must use the remove/add_task_label endpoint to change labels assigned to a task.",
+                    "you must use the remove/add_label_to_task endpoint to change labels assigned to a task.",
     )
     index: int | None = Field(
         None, description="The task index, calculated per project"
