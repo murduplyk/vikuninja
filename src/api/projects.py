@@ -1,10 +1,12 @@
 from httpx import Response
 
+from fastmcp import FastMCP
 from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
-from src.mcp_app import mcp
 from src.models.models import ProjectCreate, Project, ProjectUpdate
 from src.models.searches import SearchProjects
 from src.models.web import HTTPError, PaginatedResponse
+
+mcp = FastMCP(name="vikuninja-projects")
 
 
 @mcp.tool(
