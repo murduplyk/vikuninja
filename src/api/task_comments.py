@@ -1,16 +1,9 @@
 from httpx import Response
 
-from fastmcp import FastMCP
 from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import TaskComment, TaskCommentCreate, TaskCommentUpdate
 from src.models.web import HTTPError, PaginatedResponse
 
-mcp = FastMCP(name="vikuninja-comments")
-
-
-@mcp.tool(
-    tags={"comments"},
-)
 async def list_task_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPError:
     """
     Use this tool to list comments for a task.
@@ -30,20 +23,12 @@ async def list_task_comments(task_id: int) -> PaginatedResponse[TaskComment] | H
             )
         return response
 
-
-@mcp.tool(
-    tags={"comments"},
-)
 async def get_task_comment(task_id: int, comment_id: int) -> TaskComment | HTTPError:
     """Use this tool to fetch one comment from a task thread by task_id and comment_id."""
     async with vikunja_client() as client:
         r: Response = await client.get(f"/tasks/{task_id}/comments/{comment_id}")
         return handle_response(r)
 
-
-@mcp.tool(
-    tags={"comments"},
-)
 async def create_task_comment(task_id: int, comment: TaskCommentCreate) -> TaskComment | HTTPError:
     """
     Use this tool to create a new comment on a task.
@@ -56,10 +41,6 @@ async def create_task_comment(task_id: int, comment: TaskCommentCreate) -> TaskC
         )
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"comments"},
-)
 async def update_task_comment(
     task_id: int,
     comment_id: int,
@@ -83,10 +64,6 @@ async def update_task_comment(
         )
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"comments"},
-)
 async def delete_task_comment(task_id: int, comment_id: int) -> dict | HTTPError:
     """Use this tool to delete a comment from a task thread by task_id and comment_id."""
     async with vikunja_client() as client:

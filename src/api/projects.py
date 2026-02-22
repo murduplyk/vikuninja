@@ -1,17 +1,10 @@
 from httpx import Response
 
-from fastmcp import FastMCP
 from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import ProjectCreate, Project, ProjectUpdate
 from src.models.searches import SearchProjects
 from src.models.web import HTTPError, PaginatedResponse
 
-mcp = FastMCP(name="vikuninja-projects")
-
-
-@mcp.tool(
-    tags={"projects"},
-)
 async def get_project(project_id: int) -> Project | HTTPError:
     """
     Use this tool to fetch one project by project_id.
@@ -21,10 +14,6 @@ async def get_project(project_id: int) -> Project | HTTPError:
         r: Response = await client.get(f"/projects/{project_id}")
         return handle_response(r)
 
-
-@mcp.tool(
-    tags={"projects"},
-)
 async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedResponse[Project] | HTTPError:
     """
     Use this tool to list projects in the workspace.
@@ -44,10 +33,6 @@ async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedR
             )
         return response
 
-
-@mcp.tool(
-    tags={"projects"},
-)
 async def create_project(project: ProjectCreate) -> Project | HTTPError:
     """
     Use this tool to create a new project.
@@ -59,10 +44,6 @@ async def create_project(project: ProjectCreate) -> Project | HTTPError:
         r: Response = await client.put("/projects", json=project_json)
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"projects"},
-)
 async def update_project(project_id: int, project: ProjectUpdate) -> Project | HTTPError:
     """
     Use this tool to update an existing project by project_id.
@@ -79,10 +60,6 @@ async def update_project(project_id: int, project: ProjectUpdate) -> Project | H
         )
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"projects"},
-)
 async def delete_project(project_id: int) -> dict | HTTPError:
     """
     Use this tool to delete a project by project_id.

@@ -1,17 +1,10 @@
 from httpx import Response
 
-from fastmcp import FastMCP
 from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import Task, TaskCreate, TaskUpdate
 from src.models.searches import SearchTasks
 from src.models.web import HTTPError, PaginatedResponse
 
-mcp = FastMCP(name="vikuninja-tasks")
-
-
-@mcp.tool(
-    tags={"tasks"},
-)
 async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks()) -> PaginatedResponse[Task] | HTTPError:
     """
     Use this tool to list tasks in a specific project.
@@ -31,10 +24,6 @@ async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks(
             )
         return response
 
-
-@mcp.tool(
-    tags={"tasks"},
-)
 async def get_task(task_id: int) -> Task | HTTPError:
     """
     Use this tool to fetch one task by task_id.
@@ -44,10 +33,6 @@ async def get_task(task_id: int) -> Task | HTTPError:
         r: Response = await client.get(f"/tasks/{task_id}")
         return handle_response(r)
 
-
-@mcp.tool(
-    tags={"tasks"},
-)
 async def create_task(project_id: int, task: TaskCreate) -> Task | HTTPError:
     """
     Use this tool to create a task in a project.
@@ -59,10 +44,6 @@ async def create_task(project_id: int, task: TaskCreate) -> Task | HTTPError:
         r: Response = await client.put(f"projects/{project_id}/tasks", json=task_json)
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"tasks"},
-)
 async def update_task(task_id: int, task: TaskUpdate) -> Task | HTTPError:
     """
     Use this tool to update an existing task by task_id.
@@ -80,10 +61,6 @@ async def update_task(task_id: int, task: TaskUpdate) -> Task | HTTPError:
         )
     return handle_response(r)
 
-
-@mcp.tool(
-    tags={"tasks"},
-)
 async def delete_task(task_id: int) -> dict | HTTPError:
     """
     Use this tool to delete a task by task_id.
