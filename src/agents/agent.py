@@ -1,17 +1,13 @@
-import os
-
 from google.adk import Agent
 from google.adk.models import LiteLlm
 from google.adk.tools import AgentTool
 from google.genai import types
 
-from src.agents.sub_agents.comment_agent.agent import comment_agent
-from src.agents.sub_agents.label_agent.agent import label_agent
-from src.agents.sub_agents.project_agent.agent import project_agent
-from src.agents.sub_agents.task_agent.agent import task_agent
-
-MODEL = os.getenv("ADK_MODEL", "ollama_chat/qwen2.5:7b")
-MCP_URL = os.getenv("ADK_MCP_URL", "http://localhost:8001/mcp")
+from .config import MODEL
+from .sub_agents.comment_agent import comment_agent
+from .sub_agents.label_agent import label_agent
+from .sub_agents.project_agent import project_agent
+from .sub_agents.task_agent import task_agent
 
 root_agent = Agent(
     name="root_agent",

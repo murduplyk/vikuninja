@@ -4,9 +4,9 @@ from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from src.agents.agent import MODEL, MCP_URL
-from src.agents.sub_agents.comment_agent import comment_agent
-from src.agents.sub_agents.label_agent import label_agent
+from ...config import MCP_URL, MODEL
+from ..comment_agent import comment_agent
+from ..label_agent import label_agent
 
 tool_names = [
     "list_project_tasks",

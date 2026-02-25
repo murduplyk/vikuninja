@@ -3,7 +3,7 @@ from google.adk.models import LiteLlm
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from src.agents.agent import MODEL, MCP_URL
+from ...config import MCP_URL, MODEL
 
 names2 = [
     "list_users_labels",

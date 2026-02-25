@@ -4,8 +4,8 @@ from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from src.agents.agent import MODEL, MCP_URL
-from src.agents.sub_agents.task_agent import task_agent
+from ...config import MCP_URL, MODEL
+from ..task_agent import task_agent
 
 names = [
     "list_projects",
