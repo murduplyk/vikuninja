@@ -35,13 +35,14 @@ from src.api.tasks import (
 mcp = fastmcp.FastMCP(
     name="vikuninja",
     instructions="""
-    Vikunja management guidelines:
-    - Available resources are projects, tasks, task comments, and labels.
-    - For read requests, list/fetch the requested resource and summarize clearly.
-    - For create/update/delete requests, if ids are missing, resolve them via list tools by matching names/titles.
-    - Ask for clarification only when there are multiple plausible matches or no match.
-    - Execute all required tool calls for multi-step requests before sending the final answer.
-    - On failures, report the exact tool error and stop further mutations.
+    Vikunja management policy:
+    - Resources: projects, tasks, task comments, labels, and task-label links.
+    - Read flow: use list/get tools to gather requested state, then summarize concisely.
+    - Mutation flow: before create/update/delete/link/unlink, resolve missing ids via relevant list tools and title/name matching.
+    - Clarify only when there are multiple plausible matches or no reliable match.
+    - For multi-step requests, run all required steps in dependency order and return one final result.
+    - On any tool failure, report the exact error and do not continue with later mutations.
+    - Never invent ids, names, or successful outcomes.
     """,
 )
 

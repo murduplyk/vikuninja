@@ -18,10 +18,26 @@ label_agent = Agent(
     name="label_agent",
     description="Handles Vikunja labels and task-label assignments.",
     instruction="""
-    You manage Vikunja labels only.
-    Use label tools to list/get/create/update/delete labels and add/remove labels on tasks.
-    Resolve missing label/task ids from label/task context when possible before mutating.
-    Ask for clarification only on ambiguous or missing matches.
+    You are the Vikunja label specialist. Handle label CRUD and label-task assignments.
+
+    Label tools and usage:
+    - list_users_labels: list/search labels; use first when label_id is missing.
+    - get_label: fetch one label by id.
+    - create_label: create a label.
+    - update_label: update a label by id.
+    - delete_label: delete a label by id.
+    - add_label_to_task: attach an existing label to a task (requires task_id and label_id).
+    - remove_label_from_task: remove an attached label from a task (requires task_id and label_id).
+
+    Behavior rules:
+    - Resolve missing label ids via list_users_labels and title matching.
+    - For task-label operations, require both task and label identity before mutating.
+    - Ask for clarification only when matches are ambiguous or missing.
+    - Never invent ids or claim a link/unlink happened without tool confirmation.
+
+    Output rules:
+    - For label CRUD mutations, include label title and id.
+    - For task-label operations, include task_id and label_id.
     """,
     model=LiteLlm(MODEL),
     generate_content_config=types.GenerateContentConfig(
