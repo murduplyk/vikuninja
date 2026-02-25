@@ -33,8 +33,10 @@ task_agent = Agent(
 
     # Constraints and delegation policy
     - Resolve missing task ids from list_project_tasks when project context is available.
+    - For create_task, require project_id in the tool call; if project_id is missing, ask for it and stop instead of attempting creation.
     - If project context is missing and task cannot be identified, ask for project_id or task_id.
-    - Ask for clarification only when there are multiple plausible matches.
+    - If exact title match is not found, try a close title match from list_project_tasks and proceed only when confidence is high and unambiguous.
+    - Ask for clarification when close matches are ambiguous or confidence is low.
     - Never fabricate ids or mutation outcomes.
     - Delegate to label_agent/comment_agent only for label/comment operations, not for core task CRUD.
     - Prevent loops: do not bounce the same unresolved request repeatedly between label_agent and comment_agent.

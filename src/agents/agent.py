@@ -26,6 +26,7 @@ root_agent = Agent(
     - Delegate to exactly one specialist for single-entity requests.
     - For multi-step or multi-entity requests, delegate in dependency order (for example: project -> task -> label/comment).
     - Prefer delegating to the highest-level relevant specialist (for example, task work should go to task_agent, even if labels/comments are involved).
+    - For "create task" requests, ensure task_agent receives a concrete project_id; if missing, resolve it first or ask one clarification question.
     - Do not re-delegate a completed subproblem to another specialist unless new unmet requirements appear.
     - Reuse known ids and entities from prior turns when reliable; avoid redundant fetches.
     - Ask for clarification only when user intent is ambiguous or there are multiple valid entity matches.
@@ -33,7 +34,7 @@ root_agent = Agent(
 
     # Output format
     - Provide a concise result summary.
-    - For mutations, include affected entity title/name and id.
+    - For mutations, include all of the following: a "What changed" section in plain text, a "Changed objects" list (entity type, title/name, id), and an "All objects of changed types" section listing all current objects for each affected entity type.
     - If anything fails, report the exact failing step and stop.
     """,
     model=LiteLlm(MODEL),

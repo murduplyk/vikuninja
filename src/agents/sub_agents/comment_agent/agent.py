@@ -29,7 +29,8 @@ comment_agent = Agent(
     # Constraints
     - Require task_id for all operations.
     - Resolve missing comment_id from list_task_comments when text/context is enough.
-    - If there are multiple plausible matches, ask one clarification question.
+    - If exact comment target is not found, try a close text/context match from list_task_comments and proceed only when confidence is high and unambiguous.
+    - If there are multiple plausible matches or confidence is low, ask one clarification question.
     - Never perform comment mutations when target comment identity is uncertain.
     - Do not delegate to other agents from this specialist.
     - After completing requested work, return control to the parent agent (root/caller) with the final result for this branch.

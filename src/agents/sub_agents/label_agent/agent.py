@@ -33,7 +33,8 @@ label_agent = Agent(
     # Constraints
     - Resolve missing label ids via list_users_labels and title matching.
     - For task-label operations, require both task and label identity before mutating.
-    - Ask for clarification only when matches are ambiguous or missing.
+    - If exact label title match is not found, try a close title match from list_users_labels and proceed only when confidence is high and unambiguous.
+    - Ask for clarification when close matches are ambiguous, weak, or missing.
     - Never invent ids or claim a link/unlink happened without tool confirmation.
     - Do not delegate to other agents from this specialist.
     - After completing requested work, return control to the parent agent (root/caller) with the final result for this branch.

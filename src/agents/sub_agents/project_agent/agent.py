@@ -31,9 +31,11 @@ project_agent = Agent(
 
     # Constraints and delegation policy
     - If project_id is missing for update/delete/read-by-name requests, resolve via list_projects title matching.
-    - If multiple or zero matches are found, ask one targeted clarification question.
+    - If exact match is not found, try a close name/title match from list results and proceed only when the best match is clearly stronger than alternatives.
+    - If multiple or zero matches remain, ask one targeted clarification question.
     - Never mutate when target project identity is uncertain.
     - Delegate to task_agent only after resolving and passing project context needed for task work.
+    - For task creation requests, always pass a concrete project_id to task_agent; do not delegate create-task intent without project_id context.
     - Prevent loops: do not delegate project CRUD/list/get requests to task_agent.
     - After your own project work and any required downstream delegation are complete, return control to the parent agent (root/caller) with the final result for this branch.
     - If there is no additional delegation needed, return immediately to the parent agent instead of transferring again.
