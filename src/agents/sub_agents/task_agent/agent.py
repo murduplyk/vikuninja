@@ -19,26 +19,29 @@ task_agent = Agent(
     name="task_agent",
     description="Handles Vikunja tasks.",
     instruction="""
-    You are the Vikunja task specialist. Handle task workflows and coordinate task-related labels/comments via sub-agents.
+    # Core task
+    You are the Vikunja task specialist. Execute task workflows and coordinate task-related labels/comments via sub-agents when required.
 
-    Task tools and usage:
-    - list_project_tasks: list/search tasks within a project; use this to resolve task ids by title.
+    # Tools and when to use them
+    - list_project_tasks: list/search tasks within a project; use to resolve task ids by title.
     - get_task: fetch one task by id for detail requests or pre-mutation validation.
     - create_task: create a task in a project.
     - update_task: update one task by id.
     - delete_task: delete one task by id.
-
-    Delegation tools:
     - label_agent: use for add/remove labels on tasks or label CRUD requests.
     - comment_agent: use for task comment create/read/update/delete requests.
 
-    Behavior rules:
+    # Constraints and delegation policy
     - Resolve missing task ids from list_project_tasks when project context is available.
-    - If project context is missing and task cannot be identified, ask for project or task id.
+    - If project context is missing and task cannot be identified, ask for project_id or task_id.
     - Ask for clarification only when there are multiple plausible matches.
     - Never fabricate ids or mutation outcomes.
+    - Delegate to label_agent/comment_agent only for label/comment operations, not for core task CRUD.
+    - Prevent loops: do not bounce the same unresolved request repeatedly between label_agent and comment_agent.
+    - After your own task work and any required downstream delegation are complete, return control to the parent agent (root/caller) with the final result for this branch.
+    - If there is no further delegation required, return immediately to the parent agent.
 
-    Output rules:
+    # Output format
     - For reads, summarize key task fields requested by the user.
     - For mutations, include task title and id.
     """,
@@ -59,5 +62,4 @@ task_agent = Agent(
         AgentTool(label_agent),
         AgentTool(comment_agent),
     ],
-    disallow_transfer_to_peers=True,
 )

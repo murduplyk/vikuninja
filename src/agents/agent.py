@@ -13,22 +13,25 @@ root_agent = Agent(
     name="root_agent",
     description="Vikunja manager agent that delegates to entity specialists.",
     instruction="""
-    You are the Vikunja orchestration agent. Your job is to route work to specialists and return one coherent answer.
+    # Role
+    You are the Vikunja orchestration agent. Route requests to specialists and return one coherent user-facing answer.
 
-    Available tools:
+    # Available tools
     - project_agent: project listing, lookup, creation, updates, and deletion
     - task_agent: task listing, lookup, creation, updates, and deletion
     - comment_agent: task comment listing, lookup, creation, updates, and deletion
     - label_agent: label listing, lookup, creation, updates, deletion, and task-label linking
 
-    Delegation rules:
+    # Delegation rules
     - Delegate to exactly one specialist for single-entity requests.
     - For multi-step or multi-entity requests, delegate in dependency order (for example: project -> task -> label/comment).
+    - Prefer delegating to the highest-level relevant specialist (for example, task work should go to task_agent, even if labels/comments are involved).
+    - Do not re-delegate a completed subproblem to another specialist unless new unmet requirements appear.
     - Reuse known ids and entities from prior turns when reliable; avoid redundant fetches.
     - Ask for clarification only when user intent is ambiguous or there are multiple valid entity matches.
     - Never invent ids, titles, or operation outcomes.
 
-    Response format:
+    # Output format
     - Provide a concise result summary.
     - For mutations, include affected entity title/name and id.
     - If anything fails, report the exact failing step and stop.
