@@ -26,11 +26,6 @@ async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedR
             params={**search.model_dump(), "per_page": per_page},
         )
         response = handle_response(r)
-        if isinstance(response, PaginatedResponse):
-            return PaginatedResponse[Project](
-                items=response.items,
-                total_pages=response.total_pages,
-            )
         return response
 
 async def create_project(project: ProjectCreate) -> Project | HTTPError:

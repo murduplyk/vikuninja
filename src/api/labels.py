@@ -23,10 +23,7 @@ async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedRespo
             params={**search.model_dump(), "per_page": per_page},
         )
         response = handle_response(r)
-        return PaginatedResponse[Label](
-            items=response.items,
-            total_pages=response.total_pages,
-        )
+        return response
 
 
 async def list_task_labels(task_id: int, search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:

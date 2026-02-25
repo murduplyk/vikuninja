@@ -17,11 +17,6 @@ async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks(
             params={**search.model_dump(exclude_unset=True), "per_page": per_page},
         )
         response = handle_response(r)
-        if isinstance(response, PaginatedResponse):
-            return PaginatedResponse[Task](
-                items=response.items,
-                total_pages=response.total_pages,
-            )
         return response
 
 async def get_task(task_id: int) -> Task | HTTPError:

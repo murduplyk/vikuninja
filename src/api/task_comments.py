@@ -16,11 +16,6 @@ async def list_task_comments(task_id: int) -> PaginatedResponse[TaskComment] | H
             params={"per_page": per_page},
         )
         response = handle_response(r)
-        if isinstance(response, PaginatedResponse):
-            return PaginatedResponse[TaskComment](
-                items=response.items,
-                total_pages=response.total_pages,
-            )
         return response
 
 async def get_task_comment(task_id: int, comment_id: int) -> TaskComment | HTTPError:
