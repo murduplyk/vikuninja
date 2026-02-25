@@ -2,6 +2,7 @@ import os
 
 from google.adk import Agent
 from google.adk.models import LiteLlm
+from google.adk.tools import AgentTool
 from google.genai import types
 
 from src.agents.sub_agents.comment_agent.agent import comment_agent
@@ -36,5 +37,5 @@ root_agent = Agent(
             )
         ),
     ),
-    sub_agents=[project_agent, task_agent, comment_agent, label_agent],
+    tools=[AgentTool(project_agent), AgentTool(task_agent), AgentTool(comment_agent), AgentTool(label_agent)],
 )

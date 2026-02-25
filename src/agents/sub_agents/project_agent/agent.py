@@ -1,9 +1,11 @@
 from google.adk import Agent
 from google.adk.models import LiteLlm
+from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
 from src.agents.agent import MODEL, MCP_URL
+from src.agents.sub_agents.task_agent import task_agent
 
 names = [
     "list_projects",
@@ -34,7 +36,8 @@ project_agent = Agent(
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
             tool_filter=names,
-        )
+        ),
+        AgentTool(task_agent)
     ],
     disallow_transfer_to_peers=True,
 )
