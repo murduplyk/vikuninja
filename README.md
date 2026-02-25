@@ -1,26 +1,48 @@
-## Vikuninja MCP Server
+# mcp-vikuninja
 
-This repository provides:
-- an MCP server exposing Vikunja tools (`src/main.py`, `src/mcp_server.py`)
-- a Google ADK multi-agent setup with a root delegator and entity specialists (`src/agents/agent.py`)
+Vikunja MCP server plus Google ADK agents for project, task, comment, and label workflows.
+
+## What is included
+
+- MCP server entrypoint: `src/main.py`
+- MCP tool registration: `src/mcp_server.py`
+- ADK root + specialists: `src/agents/`
 
 ## Requirements
 
 - Python `3.14+`
-- valid `VIKUNJA_URL` and `VIKUNJA_TOKEN` in `.env`
-- an ADK-compatible model configured via LiteLLM (default: `ollama_chat/qwen2.5:7b`)
+- `uv` installed
+- Vikunja credentials in `.env`
 
-Optional overrides:
-- `ADK_MODEL`: model id for the agent
-- `ADK_MCP_URL`: MCP endpoint (default: `http://localhost:8001/mcp`)
-
-## Run MCP server
+Required `.env` values:
 
 ```bash
-.venv/bin/python -m src.main
+VIKUNJA_URL=https://your-vikunja-instance/api/v1
+VIKUNJA_TOKEN=your-api-token
 ```
 
-## Tests
+Optional ADK values:
+
+```bash
+ADK_MODEL=ollama_chat/qwen2.5:7b
+ADK_MCP_URL=http://localhost:8001/mcp
+```
+
+## Setup
+
+```bash
+uv sync
+```
+
+## Run the MCP server
+
+```bash
+uv run python -m src.main
+```
+
+The server runs with `streamable-http` transport on port `8001`.
+
+## Run tests
 
 ```bash
 uv run pytest -q
