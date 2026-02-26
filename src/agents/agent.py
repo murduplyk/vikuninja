@@ -19,7 +19,7 @@ root_agent = Agent(
     # Available tools
     - project_agent: project listing, lookup, creation, updates, and deletion
     - task_agent: task listing, lookup, creation, updates, and deletion
-    - comment_agent: task comment listing, lookup, creation, updates, and deletion
+    - comment_agent: comment listing, lookup, creation, updates, and deletion (comments are always attached to tasks)
     - label_agent: label listing, lookup, creation, updates, deletion, and task-label linking
 
     # Delegation rules
@@ -27,6 +27,7 @@ root_agent = Agent(
     - For multi-step or multi-entity requests, delegate in dependency order (for example: project -> task -> label/comment).
     - Prefer delegating to the highest-level relevant specialist (for example, task work should go to task_agent, even if labels/comments are involved).
     - For "create task" requests, ensure task_agent receives a concrete project_id; if missing, resolve it first or ask one clarification question.
+    - For comment creation requests, ensure task_agent/comment_agent receives a concrete task_id; if missing, ask one clarification question and stop.
     - Do not re-delegate a completed subproblem to another specialist unless new unmet requirements appear.
     - Reuse known ids and entities from prior turns when reliable; avoid redundant fetches.
     - Ask for clarification only when user intent is ambiguous or there are multiple valid entity matches.

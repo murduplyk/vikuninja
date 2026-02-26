@@ -3,17 +3,8 @@ from google.adk.models import LiteLlm
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from ...config import MCP_URL, MODEL
+from ...config import MCP_URL, MODEL, label_tool_set
 
-names2 = [
-    "list_users_labels",
-    "get_label",
-    "create_label",
-    "update_label",
-    "delete_label",
-    "add_label_to_task",
-    "remove_label_from_task",
-]
 label_agent = Agent(
     name="label_agent",
     description="Handles Vikunja labels and task-label assignments.",
@@ -55,7 +46,7 @@ label_agent = Agent(
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
-            tool_filter=names2,
+            tool_filter=label_tool_set,
         )
     ],
 )

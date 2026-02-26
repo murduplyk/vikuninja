@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class SearchBase(BaseModel):
-    s: str | None = Field("", description="Search string")
+    s: str = Field("", description="Search string")
     page: int = Field(1, description="Page number, count starts from 1")
 
 

@@ -4,17 +4,10 @@ from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from ...config import MCP_URL, MODEL
+from ...config import MCP_URL, MODEL, task_tool_set
 from ..comment_agent import comment_agent
 from ..label_agent import label_agent
 
-tool_names = [
-    "list_project_tasks",
-    "get_task",
-    "create_task",
-    "update_task",
-    "delete_task",
-]
 task_agent = Agent(
     name="task_agent",
     description="Handles Vikunja tasks.",
@@ -29,7 +22,7 @@ task_agent = Agent(
     - update_task: update one task by id.
     - delete_task: delete one task by id.
     - label_agent: use for add/remove labels on tasks or label CRUD requests.
-    - comment_agent: use for task comment create/read/update/delete requests.
+    - comment_agent: use for comment create/read/update/delete requests (comments belong to tasks).
 
     # Constraints and delegation policy
     - Resolve missing task ids from list_project_tasks when project context is available.
@@ -39,6 +32,7 @@ task_agent = Agent(
     - Ask for clarification when close matches are ambiguous or confidence is low.
     - Never fabricate ids or mutation outcomes.
     - Delegate to label_agent/comment_agent only for label/comment operations, not for core task CRUD.
+    - For comment creation/update/delete, ensure a concrete task_id is available before delegation.
     - Prevent loops: do not bounce the same unresolved request repeatedly between label_agent and comment_agent.
     - After your own task work and any required downstream delegation are complete, return control to the parent agent (root/caller) with the final result for this branch.
     - If there is no further delegation required, return immediately to the parent agent.
@@ -59,7 +53,7 @@ task_agent = Agent(
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
-            tool_filter=tool_names,
+            tool_filter=task_tool_set,
         ),
         AgentTool(label_agent),
         AgentTool(comment_agent),

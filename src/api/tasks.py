@@ -19,6 +19,20 @@ async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks(
         response = handle_response(r)
         return response
 
+async def list_tasks(search: SearchTasks = SearchTasks()) -> PaginatedResponse[Task] | HTTPError:
+    """
+    Use this tool to list tasks that user has access to.
+    Provide optional search parameters to search, sort, and page through tasks.
+    """
+    per_page = await get_max_items_per_page()
+    async with vikunja_client() as client:
+        r: Response = await client.get(
+            f"/tasks",
+            params={**search.model_dump(exclude_unset=True), "per_page": per_page},
+        )
+        response = handle_response(r)
+        return response
+
 async def get_task(task_id: int) -> Task | HTTPError:
     """
     Use this tool to fetch one task by task_id.

@@ -97,6 +97,36 @@ async def test_list_project_tasks_supports_pagination():
 
 
 @pytest.mark.asyncio
+async def test_list_tasks_supports_search_and_includes_created_task():
+    search_token = f"global-task-{uuid4().hex[:8]}"
+
+    async with Client(mcp) as client:
+        created_project = await client.call_tool(
+            "create_project",
+            {"project": {"title": f"global-parent-{uuid4().hex[:8]}"}},
+        )
+        project = Project.model_validate(created_project.data)
+        project_id = project.id
+
+        created_task = await client.call_tool(
+            "create_task",
+            {
+                "project_id": project_id,
+                "task": {"title": search_token},
+            },
+        )
+        task = Task.model_validate(created_task.data)
+
+        listed_tasks = await client.call_tool(
+            "list_tasks",
+            {"search": {"s": search_token, "page": 1}},
+        )
+        assert isinstance(listed_tasks.data["items"], list)
+        listed_task_ids = {item["id"] for item in listed_tasks.data["items"]}
+        assert task.id in listed_task_ids
+
+
+@pytest.mark.asyncio
 async def test_list_project_tasks_invalid_project_returns_http_error():
     async with Client(mcp) as client:
         response = await client.call_tool(
@@ -202,7 +232,7 @@ async def test_task_comment_crud_roundtrip():
         task_id = task.id
 
         created_comment = await client.call_tool(
-            "create_task_comment",
+            "create_comment",
             {"task_id": task_id, "comment": {"comment": original_comment}},
         )
         comment = TaskComment.model_validate(created_comment.data)
@@ -210,7 +240,7 @@ async def test_task_comment_crud_roundtrip():
         assert comment.comment == original_comment
 
         list_response = await client.call_tool(
-            "list_task_comments",
+            "list_comments",
             {"task_id": task_id},
         )
         assert isinstance(list_response.data["items"], list)
@@ -219,28 +249,28 @@ async def test_task_comment_crud_roundtrip():
         assert comment_id in listed_comment_ids
 
         fetched_comment = await client.call_tool(
-            "get_task_comment",
+            "get_comment",
             {"task_id": task_id, "comment_id": comment_id},
         )
         fetched = TaskComment.model_validate(fetched_comment.data)
         assert fetched.comment == original_comment
 
         updated_comment_response = await client.call_tool(
-            "update_task_comment",
+            "update_comment",
             {"task_id": task_id, "comment_id": comment_id, "comment": {"comment": updated_comment}},
         )
         updated = TaskComment.model_validate(updated_comment_response.data)
         assert updated.comment == updated_comment
 
         deleted_comment = await client.call_tool(
-            "delete_task_comment",
+            "delete_comment",
             {"task_id": task_id, "comment_id": comment_id},
         )
         assert deleted_comment.data.get("message") == "Successfully deleted."
 
 
 @pytest.mark.asyncio
-async def test_create_task_comment_requires_comment_field():
+async def test_create_comment_requires_comment_field():
     async with Client(mcp) as client:
         created_project = await client.call_tool(
             "create_project",
@@ -258,16 +288,16 @@ async def test_create_task_comment_requires_comment_field():
 
         with pytest.raises(ToolError, match="comment.comment"):
             await client.call_tool(
-                "create_task_comment",
+                "create_comment",
                 {"task_id": task_id, "comment": {}},
             )
 
 
 @pytest.mark.asyncio
-async def test_list_task_comments_invalid_task_returns_http_error():
+async def test_list_comments_invalid_task_returns_http_error():
     async with Client(mcp) as client:
         response = await client.call_tool(
-            "list_task_comments",
+            "list_comments",
             {"task_id": 999_999_999},
         )
     assert response.data["code"] == 404
@@ -275,7 +305,7 @@ async def test_list_task_comments_invalid_task_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_list_task_comments_empty_for_new_task():
+async def test_list_comments_empty_for_new_task():
     async with Client(mcp) as client:
         created_project = await client.call_tool(
             "create_project",
@@ -292,7 +322,7 @@ async def test_list_task_comments_empty_for_new_task():
         task_id = task.id
 
         response = await client.call_tool(
-            "list_task_comments",
+            "list_comments",
             {"task_id": task_id},
         )
         assert isinstance(response.data["items"], list)
@@ -301,10 +331,10 @@ async def test_list_task_comments_empty_for_new_task():
 
 
 @pytest.mark.asyncio
-async def test_create_task_comment_invalid_task_returns_http_error():
+async def test_create_comment_invalid_task_returns_http_error():
     async with Client(mcp) as client:
         response = await client.call_tool(
-            "create_task_comment",
+            "create_comment",
             {"task_id": 999_999_999, "comment": {"comment": "should-fail"}},
         )
     assert response.data["code"] == 404
@@ -312,10 +342,10 @@ async def test_create_task_comment_invalid_task_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_update_task_comment_not_found_returns_http_error():
+async def test_update_comment_not_found_returns_http_error():
     async with Client(mcp) as client:
         response = await client.call_tool(
-            "update_task_comment",
+            "update_comment",
             {
                 "task_id": 999_999_999,
                 "comment_id": 999_999_999,
@@ -327,10 +357,10 @@ async def test_update_task_comment_not_found_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_delete_task_comment_not_found_returns_http_error():
+async def test_delete_comment_not_found_returns_http_error():
     async with Client(mcp) as client:
         response = await client.call_tool(
-            "delete_task_comment",
+            "delete_comment",
             {"task_id": 999_999_999, "comment_id": 999_999_999},
         )
     assert response.data["code"] == 404
@@ -338,10 +368,10 @@ async def test_delete_task_comment_not_found_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_get_task_comment_not_found_returns_http_error():
+async def test_get_comment_not_found_returns_http_error():
     async with Client(mcp) as client:
         result = await client.call_tool(
-            "get_task_comment",
+            "get_comment",
             {"task_id": 999_999_999, "comment_id": 999_999_999},
         )
     assert result.data["code"] == 404
@@ -349,7 +379,7 @@ async def test_get_task_comment_not_found_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_get_task_comment_after_delete_returns_not_found():
+async def test_get_comment_after_delete_returns_not_found():
     async with Client(mcp) as client:
         created_project = await client.call_tool(
             "create_project",
@@ -366,20 +396,20 @@ async def test_get_task_comment_after_delete_returns_not_found():
         task_id = task.id
 
         created_comment = await client.call_tool(
-            "create_task_comment",
+            "create_comment",
             {"task_id": task_id, "comment": {"comment": f"delete-me-{uuid4().hex[:8]}"}},
         )
         comment = TaskComment.model_validate(created_comment.data)
         comment_id = comment.id
 
         deleted_comment = await client.call_tool(
-            "delete_task_comment",
+            "delete_comment",
             {"task_id": task_id, "comment_id": comment_id},
         )
         assert deleted_comment.data.get("message") == "Successfully deleted."
 
         missing_comment = await client.call_tool(
-            "get_task_comment",
+            "get_comment",
             {"task_id": task_id, "comment_id": comment.id},
         )
         assert missing_comment.data["code"] == 404

@@ -4,16 +4,9 @@ from google.adk.tools import AgentTool
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 from google.genai import types
 
-from ...config import MCP_URL, MODEL
+from ...config import MCP_URL, MODEL, project_tool_set
 from ..task_agent import task_agent
 
-names = [
-    "list_projects",
-    "get_project",
-    "create_project",
-    "update_project",
-    "delete_project",
-]
 project_agent = Agent(
     name="project_agent",
     description="Handles Vikunja projects.",
@@ -56,7 +49,7 @@ project_agent = Agent(
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
-            tool_filter=names,
+            tool_filter=project_tool_set,
         ),
         AgentTool(task_agent)
     ],
