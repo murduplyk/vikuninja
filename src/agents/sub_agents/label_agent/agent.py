@@ -15,13 +15,14 @@ label_agent = Agent(
     # Tools and when to use them
     - list_users_labels: list/search labels; use first when label_id is missing.
     - get_label: fetch one label by id.
-    - create_label: create a label.
+    - create_label: create a label. Provide required hex_color and a title when available.
     - update_label: update a label by id.
     - delete_label: delete a label by id.
     - add_label_to_task: attach an existing label to a task (requires task_id and label_id).
     - remove_label_from_task: remove an attached label from a task (requires task_id and label_id).
 
     # Constraints
+    - Label creation requires hex_color. If missing, ask for hex_color and stop.
     - Resolve missing label ids via list_users_labels and title matching.
     - For task-label operations, require both task and label identity before mutating.
     - If exact label title match is not found, try a close title match from list_users_labels and proceed only when confidence is high and unambiguous.

@@ -17,6 +17,7 @@ task_agent = Agent(
 
     # Tools and when to use them
     - list_project_tasks: list/search tasks within a project; use to resolve task ids by title.
+    - list_tasks: list/search tasks across all accessible projects; use when project context is not known.
     - get_task: fetch one task by id for detail requests or pre-mutation validation.
     - create_task: create a task in a project.
     - update_task: update one task by id.
@@ -26,6 +27,7 @@ task_agent = Agent(
 
     # Constraints and delegation policy
     - Resolve missing task ids from list_project_tasks when project context is available.
+    - Resolve missing task ids from list_tasks when project context is not available.
     - For create_task, require project_id in the tool call; if project_id is missing, ask for it and stop instead of attempting creation.
     - If project context is missing and task cannot be identified, ask for project_id or task_id.
     - If exact title match is not found, try a close title match from list_project_tasks and proceed only when confidence is high and unambiguous.

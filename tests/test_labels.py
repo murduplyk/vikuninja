@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from src.mcp_server import mcp
 from src.models.models import Label, Project, Task
@@ -74,7 +75,7 @@ async def test_list_labels_supports_search_and_pagination():
     async with Client(mcp) as client:
         created = await client.call_tool(
             "create_label",
-            {"label": {"title": label_title}},
+            {"label": {"title": label_title, "hex_color": "#3366FF"}},
         )
         label = Label.model_validate(created.data)
         label_id = label.id
@@ -98,6 +99,16 @@ async def test_get_label_not_found_returns_http_error():
 
 
 @pytest.mark.asyncio
+async def test_create_label_requires_hex_color_field():
+    async with Client(mcp) as client:
+        with pytest.raises(ToolError, match="label.hex_color"):
+            await client.call_tool(
+                "create_label",
+                {"label": {"title": f"missing-color-{uuid4().hex[:8]}"}},
+            )
+
+
+@pytest.mark.asyncio
 async def test_update_label_not_found_returns_http_error():
     async with Client(mcp) as client:
         result = await client.call_tool(
@@ -113,7 +124,7 @@ async def test_add_label_task_missing_task_returns_http_error():
     async with Client(mcp) as client:
         created_label = await client.call_tool(
             "create_label",
-            {"label": {"title": f"label-link-{uuid4().hex[:8]}"}},
+            {"label": {"title": f"label-link-{uuid4().hex[:8]}", "hex_color": "#FF6600"}},
         )
         label = Label.model_validate(created_label.data)
         result = await client.call_tool(
@@ -140,7 +151,7 @@ async def test_add_label_task_existing_task_returns_relation_payload():
         task = Task.model_validate(created_task.data)
         created_label = await client.call_tool(
             "create_label",
-            {"label": {"title": f"label-link-{uuid4().hex[:8]}"}},
+            {"label": {"title": f"label-link-{uuid4().hex[:8]}", "hex_color": "#22AA55"}},
         )
         label = Label.model_validate(created_label.data)
         result = await client.call_tool(
@@ -157,7 +168,7 @@ async def test_remove_label_task_missing_task_returns_http_error():
     async with Client(mcp) as client:
         created_label = await client.call_tool(
             "create_label",
-            {"label": {"title": f"label-unlink-{uuid4().hex[:8]}"}},
+            {"label": {"title": f"label-unlink-{uuid4().hex[:8]}", "hex_color": "#DD5500"}},
         )
         label = Label.model_validate(created_label.data)
         result = await client.call_tool(
@@ -183,7 +194,7 @@ async def test_remove_label_task_existing_task_succeeds():
         task = Task.model_validate(created_task.data)
         created_label = await client.call_tool(
             "create_label",
-            {"label": {"title": f"label-unlink-{uuid4().hex[:8]}"}},
+            {"label": {"title": f"label-unlink-{uuid4().hex[:8]}", "hex_color": "#1188DD"}},
         )
         label = Label.model_validate(created_label.data)
         added = await client.call_tool(

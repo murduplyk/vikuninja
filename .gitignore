@@ -27,3 +27,4 @@ llmstxts
 Thumbs.db
 
 **/*.env
+/unused_models/
