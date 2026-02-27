@@ -24,7 +24,7 @@ class LabelCreate(BaseModel):
 
 class LabelUpdate(LabelCreate):
     hex_color: Annotated[str, StringConstraints(max_length=7)] | None = Field(
-        random.Random.hex, description="The color this label has in hex format."
+        generate_random_color, description="The color this label has in hex format."
     )
 
 

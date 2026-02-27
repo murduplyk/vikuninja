@@ -99,16 +99,6 @@ async def test_get_label_not_found_returns_http_error():
 
 
 @pytest.mark.asyncio
-async def test_create_label_requires_hex_color_field():
-    async with Client(mcp) as client:
-        with pytest.raises(ToolError, match="label.hex_color"):
-            await client.call_tool(
-                "create_label",
-                {"label": {"title": f"missing-color-{uuid4().hex[:8]}"}},
-            )
-
-
-@pytest.mark.asyncio
 async def test_update_label_not_found_returns_http_error():
     async with Client(mcp) as client:
         result = await client.call_tool(

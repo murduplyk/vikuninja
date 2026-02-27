@@ -4,18 +4,12 @@
 
 from __future__ import annotations
 
-from typing import Generic, TypeVar
-
 from pydantic import BaseModel
 
 class HTTPError(BaseModel):
     code: int | None = None
     message: str | None = None
 
-
-T = TypeVar("T")
-
-
-class PaginatedResponse(BaseModel, Generic[T]):
+class PaginatedResponse[T](BaseModel):
     items: list[T]
     total_pages: int | None = None

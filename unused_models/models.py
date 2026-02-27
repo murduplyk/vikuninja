@@ -10,7 +10,7 @@ from typing import Any, Annotated
 from pydantic import BaseModel, Field, RootModel, StringConstraints
 
 from src.models.models import Permission, TaskCollection, Label, Project, Bucket, Task
-from src.models import user as user_1, models
+from src.models import user as user_1
 
 
 class APIPermissions(RootModel[dict[str, list[str]]]):
@@ -223,7 +223,7 @@ class APITokenRoute(RootModel[dict[str, RouteDetail]]):
 
 
 class BulkAssignees(BaseModel):
-    assignees: list[models.User] | None = Field(
+    assignees: list[user_1.User] | None = Field(
         None, description='A project with all assignees'
     )
 
@@ -255,7 +255,7 @@ class LinkSharing(BaseModel):
         None,
         description='The permission this project is shared with. 0 = Read only, 1 = Read & Write, 2 = Admin. See the docs for more details.',
     )
-    shared_by: models.User | None = Field(
+    shared_by: user_1.User | None = Field(
         None, description='The user who shared this project'
     )
     sharing_type: SharingType | None = Field(
@@ -273,7 +273,7 @@ class Reaction(BaseModel):
         None,
         description='A timestamp when this reaction was created. You cannot change this value.',
     )
-    user: models.User | None = Field(None, description='The user who reacted')
+    user: user_1.User | None = Field(None, description='The user who reacted')
     value: str | None = Field(
         None,
         description='The actual reaction. This can be any valid utf character or text, up to a length of 20.',
@@ -296,7 +296,7 @@ class SavedFilter(BaseModel):
         None,
         description='True if the filter is a favorite. Favorite filters show up in a separate parent project together with favorite projects.',
     )
-    owner: models.User | None = Field(None, description='The user who owns this filter')
+    owner: user_1.User | None = Field(None, description='The user who owns this filter')
     title: Annotated[str, StringConstraints(min_length=1, max_length=250)] | None = Field(
         None, description='The title of the filter.'
     )
@@ -311,7 +311,7 @@ class TaskRelation(BaseModel):
         None,
         description='A timestamp when this label was created. You cannot change this value.',
     )
-    created_by: models.User | None = Field(
+    created_by: user_1.User | None = Field(
         None, description='The user who created this relation'
     )
     other_task_id: int | None = Field(
@@ -331,7 +331,7 @@ class Team(BaseModel):
         None,
         description='A timestamp when this relation was created. You cannot change this value.',
     )
-    created_by: models.User | None = Field(
+    created_by: user_1.User | None = Field(
         None, description='The user who created this team.'
     )
     description: str | None = Field(None, description="The team's description.")
@@ -367,7 +367,7 @@ class TeamWithPermission(BaseModel):
         description='A timestamp when this relation was created. '
                     'You cannot change this value.',
     )
-    created_by: models.User | None = Field(
+    created_by: user_1.User | None = Field(
         None, description='The user who created this team.'
     )
     description: str | None = Field(None, description="The team's description.")
@@ -409,7 +409,7 @@ class Webhook(BaseModel):
         description='A timestamp when this webhook target was created. '
                     'You cannot change this value.',
     )
-    created_by: models.User | None = Field(
+    created_by: user_1.User | None = Field(
         None, description='The user who initially created the webhook target.'
     )
     events: list[str] | None = Field(

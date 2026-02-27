@@ -3,9 +3,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environment
-.venv/
-
 # Environment variable files
 .env
 mcp_user/.env
