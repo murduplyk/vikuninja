@@ -1,13 +1,10 @@
 import os
-from contextlib import asynccontextmanager
-from typing import Any
 
-from dotenv import load_dotenv
+from contextlib import asynccontextmanager
+from pydantic import BaseModel
 from httpx import AsyncClient, Response, HTTPStatusError
 
 from src.models.web import HTTPError, PaginatedResponse
-
-load_dotenv()
 
 VIKUNJA_URL = os.getenv("VIKUNJA_URL")
 VIKUNJA_TOKEN = os.getenv("VIKUNJA_TOKEN")
@@ -42,16 +39,23 @@ async def get_max_items_per_page() -> int:
     return _max_items_per_page
 
 
-def handle_response(r: Response) -> dict | list | HTTPError | PaginatedResponse[Any]:
+def handle_response[T](r: Response, model: T | None = None) -> HTTPError | PaginatedResponse[T]:
     try:
         r.raise_for_status()
     except HTTPStatusError:
         return HTTPError(code=r.status_code, message=r.json().get("message"))
 
     response_data = r.json()
-    total_pages_header = r.headers.get("x-pagination-total-pages")
-    if total_pages_header is not None:
-        total_pages = int(total_pages_header)
-        return PaginatedResponse[Any](items=response_data, total_pages=total_pages)
+    if model is None:
+        return response_data
+
+    if isinstance(response_data, list):
+        total_pages_header = r.headers.get("x-pagination-total-pages")
+        response_data = [model.model_validate(record) for record in response_data]
+        if total_pages_header is not None:
+            total_pages = int(total_pages_header)
+            return PaginatedResponse(items=response_data, total_pages=total_pages)
+    else:
+        response_data = model.model_validate(response_data)
 
     return response_data

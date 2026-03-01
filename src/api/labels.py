@@ -9,7 +9,7 @@ async def get_label(label_id: int) -> Label | HTTPError:
     """Use this tool to fetch one label by label_id, including its current title, color, and description."""
     async with vikunja_client() as client:
         r: Response = await client.get(f"/labels/{label_id}")
-        return handle_response(r)
+        return handle_response(r, Label)
 
 async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:
     """
@@ -22,22 +22,24 @@ async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedRespo
             "/labels",
             params={**search.model_dump(), "per_page": per_page},
         )
-        response = handle_response(r)
+        response = handle_response(r, Label)
         return response
 
 
 async def list_task_labels(task_id: int, search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:
+    """
+    Use this tool to list labels currently attached to a task.
+    Provide task_id and optional search parameters to filter and page label results.
+    """
+    SearchBase.model_validate_json()
     per_page = await get_max_items_per_page()
     async with vikunja_client() as client:
         r: Response = await client.get(
             f"/tasks/{task_id}/labels",
             params={**search.model_dump(), "per_page": per_page},
         )
-        response = handle_response(r)
-        return PaginatedResponse[Label](
-            items=response.items,
-            total_pages=response.total_pages,
-        )
+        response = handle_response(r, Label)
+        return response
 
 async def create_label(label: LabelCreate) -> Label | HTTPError:
     """
@@ -47,7 +49,7 @@ async def create_label(label: LabelCreate) -> Label | HTTPError:
     label_json = label.model_dump()
     async with vikunja_client() as client:
         r: Response = await client.put("/labels", json=label_json)
-    return handle_response(r)
+    return handle_response(r, Label)
 
 async def update_label(label_id: int, label: LabelUpdate) -> Label | HTTPError:
     """
@@ -63,7 +65,7 @@ async def update_label(label_id: int, label: LabelUpdate) -> Label | HTTPError:
         r: Response = await client.post(
             f"/labels/{label_id}", json=updated_label.model_dump()
         )
-    return handle_response(r)
+    return handle_response(r, Label)
 
 async def delete_label(label_id: int) -> dict | HTTPError:
     """Use this tool to delete a label by label_id."""
@@ -79,7 +81,7 @@ async def add_label_to_task(task_id: int, label_id: int) -> LabelTask | HTTPErro
     # label_json = label_id.model_dump()
     async with vikunja_client() as client:
         r: Response = await client.put(f"/tasks/{task_id}/labels", json={"label_id": label_id})
-        return handle_response(r)
+        return handle_response(r, LabelTask)
 
 async def remove_label_from_task(task_id: int, label_id: int) -> dict | HTTPError:
     """

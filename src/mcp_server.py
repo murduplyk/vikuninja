@@ -1,36 +1,9 @@
 import fastmcp
-from dotenv import load_dotenv
 
-from src.api.labels import (
-    add_label_to_task,
-    create_label,
-    delete_label,
-    get_label,
-    list_users_labels,
-    remove_label_from_task,
-    update_label,
-)
-from src.api.projects import (
-    create_project,
-    delete_project,
-    get_project,
-    list_projects,
-    update_project,
-)
-from src.api.task_comments import (
-    create_comment,
-    delete_comment,
-    get_comment,
-    list_comments,
-    update_comment,
-)
-from src.api.tasks import (
-    create_task,
-    delete_task,
-    get_task,
-    list_project_tasks,
-    update_task, list_tasks,
-)
+from src.api.labels import * # noqa
+from src.api.projects import * # noqa
+from src.api.task_comments import * # noqa
+from src.api.tasks import * # noqa
 
 mcp = fastmcp.FastMCP(
     name="vikuninja",
@@ -46,7 +19,6 @@ mcp = fastmcp.FastMCP(
     """,
 )
 
-load_dotenv()
 TOOLS = (get_project,
          list_projects,
          create_project,

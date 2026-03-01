@@ -12,7 +12,7 @@ async def get_project(project_id: int) -> Project | HTTPError:
     """
     async with vikunja_client() as client:
         r: Response = await client.get(f"/projects/{project_id}")
-        return handle_response(r)
+        return handle_response(r, Project)
 
 async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedResponse[Project] | HTTPError:
     """
@@ -25,7 +25,7 @@ async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedR
             "/projects",
             params={**search.model_dump(), "per_page": per_page},
         )
-        response = handle_response(r)
+        response = handle_response(r, Project)
         return response
 
 async def create_project(project: ProjectCreate) -> Project | HTTPError:
@@ -37,7 +37,7 @@ async def create_project(project: ProjectCreate) -> Project | HTTPError:
     project_json = project.model_dump()
     async with vikunja_client() as client:
         r: Response = await client.put("/projects", json=project_json)
-    return handle_response(r)
+    return handle_response(r, Project)
 
 async def update_project(project_id: int, project: ProjectUpdate) -> Project | HTTPError:
     """
@@ -53,7 +53,7 @@ async def update_project(project_id: int, project: ProjectUpdate) -> Project | H
         r: Response = await client.post(
             f"/projects/{project_id}", json=updated_project.model_dump()
         )
-    return handle_response(r)
+    return handle_response(r, Project)
 
 async def delete_project(project_id: int) -> dict | HTTPError:
     """

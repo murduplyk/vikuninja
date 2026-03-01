@@ -2,7 +2,6 @@ from uuid import uuid4
 
 import pytest
 from fastmcp import Client
-from fastmcp.exceptions import ToolError
 
 from src.mcp_server import mcp
 from src.models.models import Label, Project, Task
