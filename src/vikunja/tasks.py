@@ -1,6 +1,6 @@
 from httpx import Response
 
-from src.api.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
+from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import Task, TaskCreate, TaskUpdate
 from src.models.searches import SearchTasks
 from src.models.web import HTTPError, PaginatedResponse

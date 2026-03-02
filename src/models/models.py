@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import random
 from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
+from models.user import User
 from src.utils import generate_random_color
 
 
@@ -35,25 +35,6 @@ class LabelTask(BaseModel):
     )
     label_id: int = Field(
         description="The label id you want to associate with a task."
-    )
-
-
-class User(BaseModel):
-    created: str | None = Field(
-        default_factory=lambda: datetime.now().isoformat(),
-        description='A timestamp when this task was created. You cannot change this value.',
-    )
-    email: Annotated[str, StringConstraints(max_length=250)] | None = Field(
-        default="", description="The user's email address."
-    )
-    id: int | None = Field(default=0, description='The unique, numeric id of this user.')
-    name: str | None = Field(default="", description='The full name of the user.')
-    updated: str | None = Field(
-        default_factory=lambda: datetime.now().isoformat(),
-        description='A timestamp when this task was last updated. You cannot change this value.',
-    )
-    username: Annotated[str, StringConstraints(max_length=250)] | None = Field(
-        default="", description='The username of the user. Is always unique.'
     )
 
 
@@ -225,3 +206,5 @@ class Task(TaskUpdate):
         description="The time when a task was marked as done. "
                     "This field is system-controlled and cannot be set via API. ",
     )
+
+

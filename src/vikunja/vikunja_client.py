@@ -11,10 +11,10 @@ VIKUNJA_TOKEN = os.getenv("VIKUNJA_TOKEN")
 _max_items_per_page: int | None = None
 
 @asynccontextmanager
-async def vikunja_client():
+async def vikunja_client(vikunja_token: str | None = None):
     async with AsyncClient(
         base_url=VIKUNJA_URL,
-        headers={"Authorization": f"Bearer {VIKUNJA_TOKEN}"},
+        headers={"Authorization": f"Bearer {vikunja_token if vikunja_token else VIKUNJA_TOKEN}"},
     ) as client:
         yield client
 

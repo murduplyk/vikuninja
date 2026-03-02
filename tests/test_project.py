@@ -4,7 +4,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from src.mcp_server import mcp
+from src.servers.mcp_server import mcp
 from src.models.models import Project
 
 

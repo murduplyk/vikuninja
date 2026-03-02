@@ -1,11 +1,11 @@
-import fastmcp
+from fastmcp import FastMCP
 
-from src.api.labels import * # noqa
-from src.api.projects import * # noqa
-from src.api.task_comments import * # noqa
-from src.api.tasks import * # noqa
+from src.vikunja.labels import * # noqa
+from src.vikunja.projects import * # noqa
+from src.vikunja.task_comments import * # noqa
+from src.vikunja.tasks import * # noqa
 
-mcp = fastmcp.FastMCP(
+mcp = FastMCP(
     name="vikuninja",
     instructions="""
     Vikunja management policy:
