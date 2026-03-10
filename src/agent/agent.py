@@ -1,11 +1,10 @@
 import os
 
 from google.adk import Agent
+from google.adk.a2a.utils.agent_to_a2a import to_a2a
 from google.adk.models import LiteLlm
 from google.adk.tools import AgentTool
 from google.genai import types
-from google.adk.a2a.utils.agent_to_a2a import to_a2a
-
 
 from .sub_agents.comment_agent import comment_agent
 from .sub_agents.label_agent import label_agent
@@ -46,5 +45,7 @@ root_agent = Agent(
     ),
     tools=[AgentTool(project_agent), AgentTool(task_agent), AgentTool(comment_agent), AgentTool(label_agent)],
 )
-# a2a_app = None
+
+
+
 a2a_app = to_a2a(root_agent, port=8002)

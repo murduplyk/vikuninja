@@ -6,8 +6,8 @@ from vikunja.vikunja_client import handle_response
 
 
 async def register(client, user_register: UserRegister) -> User | HTTPError:
-    user_register_json = user_register.model_dump()
-    r: Response = await client.post("/register", json=user_register_json)
+    user_register_dict = user_register.model_dump()
+    r: Response = await client.post("/register", json=user_register_dict)
     user = handle_response(r, User)
     return user
 
@@ -17,8 +17,8 @@ async def login(client, credentials: UserLogin) -> Token | HTTPError:
     jwt = handle_response(r, Token)
     return jwt
 
-async def create_api_token(client, token_register: ApiTokenCreate, jwt: Token) -> ApiToken | HTTPError:
-    token_register_json = token_register.model_dump()
-    r: Response = await client.post("/tokens", json=token_register_json)
+async def create_api_token(client, token_register: ApiTokenCreate) -> ApiToken | HTTPError:
+    token_register_dict = token_register.model_dump()
+    r: Response = await client.put("/tokens", json=token_register_dict)
     api_token = handle_response(r, ApiToken)
     return api_token

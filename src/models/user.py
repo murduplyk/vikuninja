@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -9,30 +10,28 @@ from pydantic import (
     EmailStr,
     StringConstraints,
     field_serializer,
-    ValidationError,
-    SerializerFunctionWrapHandler,
-    ValidatorFunctionWrapHandler,
-    field_validator
+    field_validator, ConfigDict
 )
 
 
 class BaseAuth(BaseModel):
     username: str = Field(
-        StringConstraints(max_length=250),
-        description="The username of the user, username can't contain \".\""
+        description="The username of the user, username can't contain \".\"",
+        max_length=250,
+        min_length=1,
     )
     password: str = Field(
-        StringConstraints(min_length=8, max_length=72),
+        max_length=72,
+        min_length=8,
         description="The password of the user"
     )
 
     @field_validator("username", mode="after")
     @classmethod
-    def is_not_link(cls, text: str, handler: ValidatorFunctionWrapHandler) -> str:
+    def is_not_link(cls, text: str) -> str:
         if "." in text:
-            raise ValidationError("username can't contain \".\"")
-        return handler(text)
-
+            raise ValueError('username cannot contain "."')
+        return text
 
 class UserLogin(BaseAuth):
     long_token: bool = True
@@ -89,8 +88,10 @@ PermissionType = Literal[
     "teams",
     "teams_members",
     "webhooks",
-    "all"
 ]
+
+AllPermissions = Literal["all"]
+
 EXPANDED_PERMISSIONS: PermissionMap = {
     "filters": [
         "create",
@@ -243,25 +244,34 @@ class ApiToken(Token):
         default={},
     )
     created: datetime | None = Field(None)
-    expires_at: datetime = Field()
+    expires_at: datetime = Field(
+        description="token expiration date, in ISO 8601 format",
+        examples=["2000-01-01T00:00:00Z", "0000-00-00T00:00:00", "2026-03-02T21:25:13Z"]
+    )
+
+    @field_serializer('expires_at')
+    def serialize_dt(self, d: datetime):
+        return d.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
 class ApiTokenCreate(BaseModel):
     title: str = Field()
-    permissions: list[PermissionType] | PermissionMap = Field()
-    expires_at: datetime | None = Field(None)
+    permissions: list[PermissionType | AllPermissions] = Field()
+    expires_at: datetime
 
-    @field_serializer("permissions", mode="wrap", when_used="json", return_type=PermissionMap)
-    def _translate_permissions(self, permissions, handler: SerializerFunctionWrapHandler) -> PermissionMap:
+    @field_serializer('expires_at')
+    def serialize_dt(self, d: datetime):
+        return d.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    @field_serializer("permissions")
+    def _translate_permissions(self, permissions):
         if not isinstance(permissions, list):
-            raise ValidationError("permissions must be a list")
+            raise ValueError("permissions must be a list")
 
-        if "all" in self.permissions:
-            return handler(EXPANDED_PERMISSIONS.copy())
+        if "all" in permissions:
+            return deepcopy(EXPANDED_PERMISSIONS)
 
         try:
-            translated_permissions = {permission: EXPANDED_PERMISSIONS[permission].copy()
-                                      for permission in permissions}
-            return handler(translated_permissions)
+            return {perm: deepcopy(EXPANDED_PERMISSIONS[perm]) for perm in permissions}
         except KeyError:
-            raise ValidationError("permissions must be a PermissionType")
+            raise ValueError("permissions must be a PermissionType")

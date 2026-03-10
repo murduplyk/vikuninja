@@ -1,7 +1,7 @@
 import pytest
 from fastmcp import Client
 
-from src.servers.mcp_server import mcp, TOOLS
+from mcp_server import mcp, TOOLS
 
 
 @pytest.mark.asyncio

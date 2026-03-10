@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from fastmcp import Client
 
-from src.servers.mcp_server import mcp
+from mcp_server import mcp
 from src.models.models import Label, Project, Task
 
 

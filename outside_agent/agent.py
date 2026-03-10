@@ -7,7 +7,6 @@ from google.adk.models import LiteLlm
 
 MODEL = os.getenv("ADK_MODEL")
 
-
 model = LiteLlm(MODEL)
 
 # Wrap remote agent call as a tool-like function

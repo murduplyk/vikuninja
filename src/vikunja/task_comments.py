@@ -1,8 +1,9 @@
 from httpx import Response
 
-from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 from src.models.models import TaskComment, TaskCommentCreate, TaskCommentUpdate
 from src.models.web import HTTPError, PaginatedResponse
+from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page, VIKUNJA_TOKEN
+
 
 async def list_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPError:
     """
@@ -10,7 +11,7 @@ async def list_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPEr
     Provide task_id to review existing discussion before adding or updating comments.
     """
     per_page = await get_max_items_per_page()
-    async with vikunja_client() as client:
+    async with vikunja_client(VIKUNJA_TOKEN) as client:
         r: Response = await client.get(
             f"/tasks/{task_id}/comments",
             params={"per_page": per_page},
@@ -20,7 +21,7 @@ async def list_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPEr
 
 async def get_comment(task_id: int, comment_id: int) -> TaskComment | HTTPError:
     """Use this tool to fetch one comment from a task thread by task_id and comment_id."""
-    async with vikunja_client() as client:
+    async with vikunja_client(VIKUNJA_TOKEN) as client:
         r: Response = await client.get(f"/tasks/{task_id}/comments/{comment_id}")
         return handle_response(r, TaskComment)
 
@@ -30,7 +31,7 @@ async def create_comment(task_id: int, comment: TaskCommentCreate) -> TaskCommen
     Comments are task-scoped, so task_id is required.
     Provide task_id and the comment text payload.
     """
-    async with vikunja_client() as client:
+    async with vikunja_client(VIKUNJA_TOKEN) as client:
         r: Response = await client.put(
             f"/tasks/{task_id}/comments",
             json=comment.model_dump(exclude_unset=True),
@@ -53,7 +54,7 @@ async def update_comment(
     updated_comment = current_comment.model_copy(
         update=comment.model_dump(exclude_unset=True)
     )
-    async with vikunja_client() as client:
+    async with vikunja_client(VIKUNJA_TOKEN) as client:
         r: Response = await client.post(
             f"/tasks/{task_id}/comments/{comment_id}",
             json=updated_comment.model_dump(),
@@ -62,6 +63,6 @@ async def update_comment(
 
 async def delete_comment(task_id: int, comment_id: int) -> dict | HTTPError:
     """Use this tool to delete a comment from a task thread by task_id and comment_id."""
-    async with vikunja_client() as client:
+    async with vikunja_client(VIKUNJA_TOKEN) as client:
         r: Response = await client.delete(f"/tasks/{task_id}/comments/{comment_id}")
         return handle_response(r)

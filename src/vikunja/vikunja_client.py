@@ -1,7 +1,6 @@
 import os
-
 from contextlib import asynccontextmanager
-from pydantic import BaseModel
+
 from httpx import AsyncClient, Response, HTTPStatusError
 
 from src.models.web import HTTPError, PaginatedResponse
@@ -12,11 +11,18 @@ _max_items_per_page: int | None = None
 
 @asynccontextmanager
 async def vikunja_client(vikunja_token: str | None = None):
-    async with AsyncClient(
-        base_url=VIKUNJA_URL,
-        headers={"Authorization": f"Bearer {vikunja_token if vikunja_token else VIKUNJA_TOKEN}"},
-    ) as client:
-        yield client
+    headers = {"Authorization": f"Bearer {vikunja_token}"} if vikunja_token else None
+    if headers:
+        async with AsyncClient(
+            base_url=VIKUNJA_URL,
+            headers=headers,
+        ) as client:
+            yield client
+    else:
+        async with AsyncClient(
+            base_url=VIKUNJA_URL,
+        ) as client:
+            yield client
 
 async def get_max_items_per_page() -> int:
     global _max_items_per_page
@@ -25,7 +31,7 @@ async def get_max_items_per_page() -> int:
 
     fallback = 50
     try:
-        async with vikunja_client() as client:
+        async with vikunja_client(VIKUNJA_TOKEN) as client:
             r = await client.get("/info")
             r.raise_for_status()
             configured = r.json().get("max_items_per_page")

@@ -3,11 +3,10 @@ import asyncio
 import uvicorn
 from dotenv import load_dotenv
 
-from api.auth import api_app
-
 load_dotenv()
+from api.auth import api_app
 from agent.agent import a2a_app
-from servers.mcp_server import mcp
+from mcp_server import mcp
 
 async def main():
     mcp_task = asyncio.create_task(
