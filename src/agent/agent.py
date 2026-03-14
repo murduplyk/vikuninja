@@ -2,10 +2,13 @@ import os
 
 from google.adk import Agent
 from google.adk.a2a.utils.agent_to_a2a import to_a2a
+from google.adk.a2a.utils.agent_card_builder import AgentCardBuilder
+
 from google.adk.models import LiteLlm
 from google.adk.tools import AgentTool
 from google.genai import types
 
+from .a2a_middleware import ApiKeyHeaderMiddleware
 from .sub_agents.comment_agent import comment_agent
 from .sub_agents.label_agent import label_agent
 from .sub_agents.project_agent import project_agent
@@ -46,6 +49,9 @@ root_agent = Agent(
     tools=[AgentTool(project_agent), AgentTool(task_agent), AgentTool(comment_agent), AgentTool(label_agent)],
 )
 
+# def build_agent_card(*args, **kwargs):
+#     card_builder = AgentCardBuilder(*args, **kwargs)
+#     return card_builder.build()
 
 
-a2a_app = to_a2a(root_agent, port=8002)
+a2a_app = ApiKeyHeaderMiddleware(to_a2a(root_agent, port=8002))

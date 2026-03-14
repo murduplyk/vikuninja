@@ -1,5 +1,6 @@
 import os
 
+import httpx
 from google.adk import Agent
 from google.adk.agents.remote_a2a_agent import AGENT_CARD_WELL_KNOWN_PATH
 from google.adk.agents.remote_a2a_agent import RemoteA2aAgent
@@ -17,6 +18,8 @@ vikuninja_agent = RemoteA2aAgent(
         f"http://localhost:8002/{AGENT_CARD_WELL_KNOWN_PATH}"
     ),
 )
+
+httpx.Client(headers={"X-API-Key": os.getenv("ADK_API_KEY")})
 
 # Create local orchestrating agent
 root_agent = Agent(
