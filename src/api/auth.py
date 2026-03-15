@@ -7,6 +7,7 @@ from vikunja.vikunja_client import vikunja_client
 
 api_app = FastAPI()
 
+
 @api_app.post("/auth/register")
 async def create_new_user_token(user_register: UserRegister, token_register: ApiTokenCreate) -> ApiToken:
     async with vikunja_client() as client:
@@ -18,4 +19,3 @@ async def create_new_user_token(user_register: UserRegister, token_register: Api
     async with vikunja_client(jwt.token) as client:
         api_token = await create_api_token(client=client, token_register=token_register)
     return api_token
-

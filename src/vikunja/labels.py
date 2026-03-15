@@ -12,6 +12,7 @@ async def get_label(label_id: int) -> Label | HTTPError:
         r: Response = await client.get(f"/labels/{label_id}")
         return handle_response(r, Label)
 
+
 async def list_users_labels(search: SearchBase = SearchBase()) -> PaginatedResponse[Label] | HTTPError:
     """
     Use this tool to list labels available to the current user.
@@ -42,6 +43,7 @@ async def list_task_labels(task_id: int, search: SearchBase = SearchBase()) -> P
         response = handle_response(r, Label)
         return response
 
+
 async def create_label(label: LabelCreate) -> Label | HTTPError:
     """
     Use this tool to create a label.
@@ -51,6 +53,7 @@ async def create_label(label: LabelCreate) -> Label | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.put("/labels", json=label_json)
     return handle_response(r, Label)
+
 
 async def update_label(label_id: int, label: LabelUpdate) -> Label | HTTPError:
     """
@@ -68,11 +71,13 @@ async def update_label(label_id: int, label: LabelUpdate) -> Label | HTTPError:
         )
     return handle_response(r, Label)
 
+
 async def delete_label(label_id: int) -> dict | HTTPError:
     """Use this tool to delete a label by label_id."""
     async with vikunja_client() as client:
         r: Response = await client.delete(f"/labels/{label_id}")
         return handle_response(r)
+
 
 async def add_label_to_task(task_id: int, label_id: int) -> LabelTask | HTTPError:
     """
@@ -83,6 +88,7 @@ async def add_label_to_task(task_id: int, label_id: int) -> LabelTask | HTTPErro
     async with vikunja_client() as client:
         r: Response = await client.put(f"/tasks/{task_id}/labels", json={"label_id": label_id})
         return handle_response(r, LabelTask)
+
 
 async def remove_label_from_task(task_id: int, label_id: int) -> dict | HTTPError:
     """

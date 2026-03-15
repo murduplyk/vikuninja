@@ -15,6 +15,7 @@ async def get_project(project_id: int) -> Project | HTTPError:
         r: Response = await client.get(f"/projects/{project_id}")
         return handle_response(r, Project)
 
+
 async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedResponse[Project] | HTTPError:
     """
     Use this tool to list projects in the workspace.
@@ -29,6 +30,7 @@ async def list_projects(search: SearchProjects = SearchProjects()) -> PaginatedR
         response = handle_response(r, Project)
         return response
 
+
 async def create_project(project: ProjectCreate) -> Project | HTTPError:
     """
     Use this tool to create a new project.
@@ -39,6 +41,7 @@ async def create_project(project: ProjectCreate) -> Project | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.put("/projects", json=project_json)
     return handle_response(r, Project)
+
 
 async def update_project(project_id: int, project: ProjectUpdate) -> Project | HTTPError:
     """
@@ -55,6 +58,7 @@ async def update_project(project_id: int, project: ProjectUpdate) -> Project | H
             f"/projects/{project_id}", json=updated_project.model_dump()
         )
     return handle_response(r, Project)
+
 
 async def delete_project(project_id: int) -> dict | HTTPError:
     """

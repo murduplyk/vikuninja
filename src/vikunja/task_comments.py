@@ -19,11 +19,13 @@ async def list_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPEr
         response = handle_response(r, TaskComment)
         return response
 
+
 async def get_comment(task_id: int, comment_id: int) -> TaskComment | HTTPError:
     """Use this tool to fetch one comment from a task thread by task_id and comment_id."""
     async with vikunja_client() as client:
         r: Response = await client.get(f"/tasks/{task_id}/comments/{comment_id}")
         return handle_response(r, TaskComment)
+
 
 async def create_comment(task_id: int, comment: TaskCommentCreate) -> TaskComment | HTTPError:
     """
@@ -38,10 +40,11 @@ async def create_comment(task_id: int, comment: TaskCommentCreate) -> TaskCommen
         )
     return handle_response(r, TaskComment)
 
+
 async def update_comment(
-    task_id: int,
-    comment_id: int,
-    comment: TaskCommentUpdate,
+        task_id: int,
+        comment_id: int,
+        comment: TaskCommentUpdate,
 ) -> TaskComment | HTTPError:
     """
     Use this tool to update an existing task comment.
@@ -60,6 +63,7 @@ async def update_comment(
             json=updated_comment.model_dump(),
         )
     return handle_response(r, TaskComment)
+
 
 async def delete_comment(task_id: int, comment_id: int) -> dict | HTTPError:
     """Use this tool to delete a comment from a task thread by task_id and comment_id."""

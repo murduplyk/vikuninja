@@ -206,5 +206,3 @@ class Task(TaskUpdate):
         description="The time when a task was marked as done. "
                     "This field is system-controlled and cannot be set via API. ",
     )
-
-

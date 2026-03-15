@@ -10,16 +10,22 @@ MODEL = os.getenv("ADK_MODEL")
 
 model = LiteLlm(MODEL)
 
+httpx_client = httpx.AsyncClient(
+    headers={
+        "Authorization": "Bearer <TOKEN>"
+    },
+    timeout=httpx.Timeout(timeout=600)
+)
+
 # Wrap remote agent call as a tool-like function
 vikuninja_agent = RemoteA2aAgent(
     name="vikuninja_agent",
     description="Remote Vikunja management agent for projects, tasks, comments, and labels.",
+    httpx_client=httpx_client,
     agent_card=(
         f"http://localhost:8002/{AGENT_CARD_WELL_KNOWN_PATH}"
     ),
 )
-
-httpx.Client(headers={"X-API-Key": os.getenv("ADK_API_KEY")})
 
 # Create local orchestrating agent
 root_agent = Agent(

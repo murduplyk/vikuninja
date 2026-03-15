@@ -11,11 +11,13 @@ async def register(client, user_register: UserRegister) -> User | HTTPError:
     user = handle_response(r, User)
     return user
 
+
 async def login(client, credentials: UserLogin) -> Token | HTTPError:
     user_user_login = credentials.model_dump()
     r: Response = await client.post("/login", json=user_user_login)
     jwt = handle_response(r, Token)
     return jwt
+
 
 async def create_api_token(client, token_register: ApiTokenCreate) -> ApiToken | HTTPError:
     token_register_dict = token_register.model_dump()

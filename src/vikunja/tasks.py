@@ -6,7 +6,8 @@ from src.models.web import HTTPError, PaginatedResponse
 from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 
 
-async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks()) -> PaginatedResponse[Task] | HTTPError:
+async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks()) -> PaginatedResponse[
+                                                                                          Task] | HTTPError:
     """
     Use this tool to list tasks in a specific project.
     Provide project_id and optional search parameters to filter, sort, and page through tasks.
@@ -19,6 +20,7 @@ async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks(
         )
         response = handle_response(r, Task)
         return response
+
 
 async def list_tasks(search: SearchTasks = SearchTasks()) -> PaginatedResponse[Task] | HTTPError:
     """
@@ -34,6 +36,7 @@ async def list_tasks(search: SearchTasks = SearchTasks()) -> PaginatedResponse[T
         response = handle_response(r, Task)
         return response
 
+
 async def get_task(task_id: int) -> Task | HTTPError:
     """
     Use this tool to fetch one task by task_id.
@@ -42,6 +45,7 @@ async def get_task(task_id: int) -> Task | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.get(f"/tasks/{task_id}")
         return handle_response(r, Task)
+
 
 async def create_task(project_id: int, task: TaskCreate) -> Task | HTTPError:
     """
@@ -53,6 +57,7 @@ async def create_task(project_id: int, task: TaskCreate) -> Task | HTTPError:
     async with vikunja_client() as client:
         r: Response = await client.put(f"projects/{project_id}/tasks", json=task_json)
     return handle_response(r, Task)
+
 
 async def update_task(task_id: int, task: TaskUpdate) -> Task | HTTPError:
     """
@@ -70,6 +75,7 @@ async def update_task(task_id: int, task: TaskUpdate) -> Task | HTTPError:
             f"/tasks/{task_id}", json=updated_task.model_dump()
         )
     return handle_response(r, Task)
+
 
 async def delete_task(task_id: int) -> dict | HTTPError:
     """

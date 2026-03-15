@@ -3,8 +3,6 @@ import os
 from google.adk import Agent
 from google.adk.models import LiteLlm
 from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
-
-from src.agent.mcp_headers import mcp_header_provider
 from google.genai import types
 
 MODEL = os.getenv("ADK_MODEL")
@@ -53,7 +51,6 @@ project_agent = Agent(
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
             tool_filter=project_tool_set,
-            header_provider=mcp_header_provider,
         )
     ],
 )

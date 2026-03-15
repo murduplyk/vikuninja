@@ -3,32 +3,29 @@ from contextlib import asynccontextmanager
 
 from httpx import AsyncClient, Response, HTTPStatusError
 
+from agent.a2a_auth_gripping import token_provider
 from src.models.web import HTTPError, PaginatedResponse
-from src.request_context import get_api_key
 
 VIKUNJA_URL = os.getenv("VIKUNJA_URL")
-VIKUNJA_TOKEN = os.getenv("VIKUNJA_TOKEN")
 _max_items_per_page: int | None = None
-
-def _resolve_token(vikunja_token: str | None) -> str | None:
-    return vikunja_token or get_api_key() or VIKUNJA_TOKEN
 
 
 @asynccontextmanager
-async def vikunja_client(vikunja_token: str | None = None):
-    token = _resolve_token(vikunja_token)
-    headers = {"Authorization": f"Bearer {token}"} if token else None
+async def vikunja_client(token: str | None = None):
+    token: str = token_provider() or token
+    headers = {"Authorization": token if token.startswith("Bearer ") else f"Bearer {token}"} if token else None
     if headers:
         async with AsyncClient(
-            base_url=VIKUNJA_URL,
-            headers=headers,
+                base_url=VIKUNJA_URL,
+                headers=headers,
         ) as client:
             yield client
     else:
         async with AsyncClient(
-            base_url=VIKUNJA_URL,
+                base_url=VIKUNJA_URL,
         ) as client:
             yield client
+
 
 async def get_max_items_per_page() -> int:
     global _max_items_per_page

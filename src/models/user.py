@@ -10,7 +10,7 @@ from pydantic import (
     EmailStr,
     StringConstraints,
     field_serializer,
-    field_validator, ConfigDict
+    field_validator
 )
 
 
@@ -32,6 +32,7 @@ class BaseAuth(BaseModel):
         if "." in text:
             raise ValueError('username cannot contain "."')
         return text
+
 
 class UserLogin(BaseAuth):
     long_token: bool = True
@@ -234,8 +235,10 @@ EXPANDED_PERMISSIONS: PermissionMap = {
     ]
 }
 
+
 class Token(BaseModel):
     token: str | None = Field()
+
 
 class ApiToken(Token):
     id: int | None = Field(description="Token ID")
