@@ -7,7 +7,6 @@ from google.genai import types
 
 MODEL = os.getenv("ADK_MODEL")
 OLLAMA_API_BASE = os.getenv("OLLAMA_API_BASE")
-MCP_URL = os.getenv("MCP_URL")
 
 task_tool_set = [
     "list_project_tasks",
@@ -52,7 +51,7 @@ task_agent = Agent(
     ),
     tools=[
         McpToolset(
-            connection_params=StreamableHTTPConnectionParams(url=MCP_URL),
+            connection_params=StreamableHTTPConnectionParams(url="http://0.0.0.0:8001/mcp"),
             tool_filter=task_tool_set,
         )
     ],

@@ -1,31 +1,37 @@
 # mcp-vikuninja
 
-Vikunja MCP server plus Google ADK agents for project, task, comment, and label workflows.
+Vikunja automation stack that bundles:
+- an MCP server with project/task/comment/label tools,
+- a Google ADK A2A agent that delegates to specialists,
+- a small auth helper API to register users and mint API tokens.
 
-## What is included
+## Services
 
-- MCP server entrypoint: `src/main.py`
-- MCP tool registration: `src/mcp_server.py`
-- ADK root + specialists: `src/agents/`
+- MCP server: `streamable-http` on `http://localhost:8001/mcp`
+- A2A agent server: `http://localhost:8002`
+- Auth API: `http://localhost:8003`
+  - `POST /auth/register` registers a user and returns a Vikunja API token.
 
 ## Requirements
 
 - Python `3.14+`
-- `uv` installed
-- Vikunja credentials in `.env`
+- `uv`
+- A running Vikunja instance
+- Docker (only for running tests)
 
-Required `.env` values:
+## Environment
+
+Required for all services:
 
 ```bash
 VIKUNJA_URL=https://your-vikunja-instance/api/v1
-VIKUNJA_TOKEN=your-api-token
+OLLAMA_API_BASE=http://localhost:11434
 ```
 
-Optional ADK values:
+Required for A2A agent server:
 
 ```bash
 ADK_MODEL=ollama_chat/qwen2.5:7b
-ADK_MCP_URL=http://localhost:8001/mcp
 ```
 
 ## Setup
@@ -34,16 +40,23 @@ ADK_MCP_URL=http://localhost:8001/mcp
 uv sync
 ```
 
-## Run the MCP server
+## Run
+
+Starts MCP, A2A, and Auth API together:
 
 ```bash
 uv run python -m src.main
 ```
 
-The server runs with `streamable-http` transport on port `8001`.
+## Auth flow for A2A requests
 
-## Run tests
+The A2A server forwards the incoming `Authorization` header to Vikunja API calls.
+Use a `Bearer <token>` header when invoking the agent so tool calls can authenticate.
+
+## Tests
 
 ```bash
 uv run pytest -q
 ```
+
+Tests use `test.env` (loaded via `pytest-dotenv`) for `VIKUNJA_URL` and spin up a

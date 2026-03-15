@@ -25,3 +25,5 @@ class AuthGrippingMiddleware:
                 if key.lower() == b"authorization":
                     _AUTH_TOKEN = value.decode("latin1")
                     break
+
+        await self.app(scope, receive, send)
