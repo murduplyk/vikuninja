@@ -1,9 +1,9 @@
 from httpx import Response
 
-from src.models.models import Task, TaskCreate, TaskUpdate
-from src.models.searches import SearchTasks
-from src.models.web import HTTPError, PaginatedResponse
-from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
+from models.models import Task, TaskCreate, TaskUpdate
+from models.searches import SearchTasks
+from models.web import HTTPError, PaginatedResponse
+from vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 
 
 async def list_project_tasks(project_id: int, search: SearchTasks = SearchTasks()) -> PaginatedResponse[

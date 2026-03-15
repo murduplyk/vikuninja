@@ -1,8 +1,8 @@
 from httpx import Response
 
-from src.models.models import TaskComment, TaskCommentCreate, TaskCommentUpdate
-from src.models.web import HTTPError, PaginatedResponse
-from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
+from models.models import TaskComment, TaskCommentCreate, TaskCommentUpdate
+from models.web import HTTPError, PaginatedResponse
+from vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 
 
 async def list_comments(task_id: int) -> PaginatedResponse[TaskComment] | HTTPError:

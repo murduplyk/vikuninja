@@ -4,7 +4,7 @@ import pytest
 from fastmcp import Client
 
 from mcp_server import mcp
-from src.models.models import Label, Project, Task
+from models.models import Label, Project, Task
 
 
 @pytest.mark.asyncio

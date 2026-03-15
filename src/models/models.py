@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, Field, StringConstraints
 
 from models.user import User
-from src.utils import generate_random_color
+from utils import generate_random_color
 
 
 class LabelCreate(BaseModel):

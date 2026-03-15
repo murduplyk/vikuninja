@@ -1,9 +1,9 @@
 from fastmcp import FastMCP
 
-from src.vikunja.labels import *  # noqa
-from src.vikunja.projects import *  # noqa
-from src.vikunja.task_comments import *  # noqa
-from src.vikunja.tasks import *  # noqa
+from vikunja.labels import *  # noqa
+from vikunja.projects import *  # noqa
+from vikunja.task_comments import *  # noqa
+from vikunja.tasks import *  # noqa
 
 mcp = FastMCP(
     name="vikuninja",

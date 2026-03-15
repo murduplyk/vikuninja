@@ -12,7 +12,7 @@ model = LiteLlm(MODEL)
 
 httpx_client = httpx.AsyncClient(
     headers={
-        "Authorization": "Bearer <Token>"
+        "Authorization": "Bearer tk_1e90492811ce9a1cb3e7ab2a45e59379325df948"
     },
     timeout=httpx.Timeout(timeout=600)
 )

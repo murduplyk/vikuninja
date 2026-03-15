@@ -1,9 +1,9 @@
 from httpx import Response
 
-from src.models.models import ProjectCreate, Project, ProjectUpdate
-from src.models.searches import SearchProjects
-from src.models.web import HTTPError, PaginatedResponse
-from src.vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
+from models.models import ProjectCreate, Project, ProjectUpdate
+from models.searches import SearchProjects
+from models.web import HTTPError, PaginatedResponse
+from vikunja.vikunja_client import vikunja_client, handle_response, get_max_items_per_page
 
 
 async def get_project(project_id: int) -> Project | HTTPError:

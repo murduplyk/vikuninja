@@ -5,7 +5,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from mcp_server import mcp
-from src.models.models import Project
+from models.models import Project
 
 
 @pytest.mark.asyncio

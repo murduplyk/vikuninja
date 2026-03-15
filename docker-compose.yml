@@ -1,0 +1,22 @@
+services:
+  mcp-vikuninja:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: mcp-vikuninja
+    environment:
+    - VIKUNJA_URL=https://your-vikunja-instance/api/v1
+    - ADK_MODEL=ollama_chat/your-llm
+    - OLLAMA_API_BASE=https://your-ollama-instance
+    network_mode: bridge
+#    networks:
+#      - vikunja-test
+    ports:
+      - "8002:8002"
+      - "8003:8003"
+    restart: unless-stopped
+
+#networks:
+#  vikunja-test:
+#    external: true

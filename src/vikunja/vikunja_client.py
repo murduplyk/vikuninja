@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from httpx import AsyncClient, Response, HTTPStatusError
 
 from agent.a2a_auth_gripping import token_provider
-from src.models.web import HTTPError, PaginatedResponse
+from models.web import HTTPError, PaginatedResponse
 
 VIKUNJA_URL = os.getenv("VIKUNJA_URL")
 _max_items_per_page: int | None = None
